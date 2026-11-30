@@ -4,7 +4,12 @@ import { useRouter } from "next/navigation";
 import { useQueryState } from "nuqs";
 import { SearchField } from "./ui/search-field";
 
-export function GlobalSearchInput() {
+export function GlobalSearchInput({
+  onFocus,
+}: {
+  /** Called when the field is focused: a search is about to start. */
+  onFocus?: () => void;
+}) {
   const [search, setSearch] = useQueryState("q", { defaultValue: "" });
   const router = useRouter();
 
@@ -31,6 +36,7 @@ export function GlobalSearchInput() {
           value={search}
           onChange={setSearch}
           onKeyDown={handleKeyDown}
+          onFocus={onFocus}
           placeholder={placeholder}
           size="hero"
         />

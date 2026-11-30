@@ -6,35 +6,21 @@ import { OfficialBadge } from "@/components/plugins/official-badge";
 import { PluginIconFallback } from "@/components/plugins/plugin-icon";
 import { VerifiedBadge } from "@/components/plugins/verified-badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  hasTrendingSignal,
+  LEADERBOARD_CHUNK,
+  type LeaderboardItem,
+  type LeaderboardSort,
+  metricFor,
+} from "@/lib/plugins/leaderboard";
 import { cn, formatCount } from "@/lib/utils";
 
-export type LeaderboardItem = {
-  name: string;
-  slug: string;
-  description?: string;
-  logo?: string | null;
-  author?: string | null;
-  authorUrl?: string | null;
-  verified?: boolean;
-  official?: boolean;
-  installCount: number;
-  installs30d?: number;
-  starCount: number;
-  createdAt: string;
-  updatedAt?: string;
-  permanentlyBlocked?: boolean;
-  flagSeverity?: "low" | "medium" | "high" | null;
-  scanStatus?:
-    | "pending"
-    | "scanning"
-    | "safe"
-    | "flagged"
-    | "error"
-    | "unscanned";
-  href: string;
-};
-
-type LeaderboardSort = "trending" | "installs" | "recent";
+/**
+ * Whether there are rows beyond the ones this component was given: the
+ * homepage is sent with the first rows of each tab and loads the rest when
+ * they are scrolled to.
+ */
+export type MoreRows = "none" | "available" | "loading" | "failed";
 
 const TABS: { id: LeaderboardSort; label: string }[] = [
   { id: "trending", label: "Trending" },
@@ -42,85 +28,7 @@ const TABS: { id: LeaderboardSort; label: string }[] = [
   { id: "recent", label: "New" },
 ];
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-// Hides plugins that should never appear on the public leaderboard,
-// regardless of how many installs they have.
-function isExcluded(item: LeaderboardItem): boolean {
-  if (item.permanentlyBlocked) return true;
-  if (item.flagSeverity === "high") return true;
-  if (item.scanStatus === "flagged") return true;
-  return false;
-}
-
-// Estimated 30-day install count for plugins where we don't yet have a
-// real velocity signal. Assumes a uniform install rate over the
-// plugin's lifetime — an imperfect proxy (real install curves spike
-// at launch and taper), but defensible as an *estimate* and clearly
-// marked in the UI with a `~` prefix to distinguish from measured
-// velocity.
-//
-// `now` is passed in (instead of calling Date.now()) so rendering stays
-// deterministic — required for the leaderboard to be part of the cached
-// static shell under Cache Components. It refreshes whenever the page
-// cache revalidates.
-function syntheticVelocity(item: LeaderboardItem, now: number): number {
-  const lifetime = Math.max(0, item.installCount);
-  if (lifetime === 0) return 0;
-  const ageDays = Math.max(
-    1,
-    (now - new Date(item.createdAt).getTime()) / DAY_MS,
-  );
-  return Math.round(lifetime * Math.min(1, 30 / ageDays));
-}
-
-// Trending = installs in the last 30 days, real or estimated.
-//   1. Real velocity wins always (bumped into a range no synthetic
-//      value can reach via the 1e9 multiplier).
-//   2. Synthetic velocity ranks the long tail so Trending stays
-//      populated before snapshots accumulate. Lifetime breaks ties.
-//   3. Plugins with no installs at all are filtered out.
-//
-// Real velocity is sourced from the daily snapshot pipeline
-// (`snapshot_plugin_installs()` scheduled via Supabase Cron / pg_cron,
-// exposed by `plugin_install_velocity`). For plugins younger than the
-// window, the SQL function returns their full install_count — every
-// install they have happened inside the window by definition.
-function trendingScore(item: LeaderboardItem, now: number): number {
-  const realVelocity = Math.max(0, item.installs30d ?? 0);
-  const lifetime = Math.max(0, item.installCount);
-  if (realVelocity > 0) {
-    return realVelocity * 1_000_000_000 + lifetime;
-  }
-  return syntheticVelocity(item, now) * 1_000 + lifetime;
-}
-
 const isSvgLogo = (url: string) => url.endsWith(".svg");
-
-function isValidImageUrl(url: string | null | undefined): url is string {
-  if (!url) return false;
-  try {
-    const parsed = new URL(url);
-    return parsed.protocol === "https:" || parsed.protocol === "http:";
-  } catch {
-    return false;
-  }
-}
-
-function metricFor(
-  item: LeaderboardItem,
-  sort: LeaderboardSort,
-  now: number,
-): number {
-  switch (sort) {
-    case "trending":
-      return trendingScore(item, now);
-    case "installs":
-      return item.installCount;
-    case "recent":
-      return new Date(item.createdAt).getTime();
-  }
-}
 
 function formatRelativeDate(iso: string, now: number): string {
   const then = new Date(iso).getTime();
@@ -165,21 +73,13 @@ function buildRows(
   searchQuery: string,
 ): Row[] {
   const query = searchQuery.trim().toLowerCase();
-  const safeItems = items.filter((i) => !isExcluded(i));
-  // Trending requires *some* signal: either real recent installs, or
-  // at least a positive lifetime install_count (so we can compute a
-  // synthetic per-month estimate from the install rate). Plugins with
-  // zero installs ever are not "trending" — unless they exactly match an
-  // active search, in which case hiding them would be more confusing.
+  // Plugins with no installs ever are not "trending" — unless they exactly
+  // match an active search, in which case hiding them would be more
+  // confusing.
   const candidates =
     sort === "trending"
-      ? safeItems.filter(
-          (i) =>
-            (i.installs30d ?? 0) > 0 ||
-            i.installCount > 0 ||
-            isExactMatch(i, query),
-        )
-      : safeItems;
+      ? items.filter((i) => hasTrendingSignal(i) || isExactMatch(i, query))
+      : items;
   const sorted = [...candidates].sort((a, b) => {
     const exactDiff =
       Number(isExactMatch(b, query)) - Number(isExactMatch(a, query));
@@ -234,7 +134,7 @@ function buildRows(
 }
 
 function PluginLogo({ item }: { item: LeaderboardItem }) {
-  if (isValidImageUrl(item.logo)) {
+  if (item.logo) {
     return (
       <Avatar className="size-7 rounded-none shrink-0 border border-border bg-transparent">
         <AvatarImage
@@ -262,7 +162,7 @@ function ItemRow({
 }) {
   return (
     <Link
-      href={item.href}
+      href={`/plugins/${item.slug}`}
       className="group grid grid-cols-[44px_1fr_auto] items-center gap-4 border-b border-border py-3 transition-colors hover:text-foreground"
     >
       <span className="text-sm font-mono tabular-nums text-muted-foreground">
@@ -332,14 +232,17 @@ export function PluginLeaderboard({
   initialSort = "trending",
   groupByAuthor = false,
   maxItems = Number.POSITIVE_INFINITY,
-  chunkSize = 50,
+  chunkSize = LEADERBOARD_CHUNK,
   searchQuery = "",
+  more = "none",
+  onLoadMore,
+  onRetry,
 }: {
   items: LeaderboardItem[];
   /**
    * Reference timestamp for age-based scoring and "Xd ago" labels. Computed
-   * inside the cached page scope (never `Date.now()` here) so prerendering
-   * stays deterministic; it refreshes when the page cache revalidates.
+   * inside a cache scope on the server (never `Date.now()` here) so
+   * prerendering stays deterministic; it refreshes when the cache does.
    */
   now: number;
   initialSort?: LeaderboardSort;
@@ -348,6 +251,11 @@ export function PluginLeaderboard({
   chunkSize?: number;
   /** Active search query, used to pin exact matches to the top. */
   searchQuery?: string;
+  more?: MoreRows;
+  /** Called when the last of the given rows is scrolled to and `more` is "available". */
+  onLoadMore?: () => void;
+  /** Called from the Retry button shown when `more` is "failed". */
+  onRetry?: () => void;
 }) {
   const [sort, setSort] = useState<LeaderboardSort>(initialSort);
   const [visible, setVisible] = useState(chunkSize);
@@ -359,18 +267,23 @@ export function PluginLeaderboard({
 
   const visibleRows = rows.slice(0, visible);
   const hasMore = visible < rows.length;
+  // Every given row is showing and the rest of the list hasn't been asked for.
+  const canLoadMore = !hasMore && more === "available";
 
   const sentinelRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (!hasMore) return;
+    if (!hasMore && !canLoadMore) return;
     const node = sentinelRef.current;
     if (!node) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        if (hasMore) {
           setVisible((v) => Math.min(v + chunkSize, rows.length));
+        } else {
+          onLoadMore?.();
         }
       },
       { rootMargin: "600px 0px" },
@@ -378,7 +291,7 @@ export function PluginLeaderboard({
 
     observer.observe(node);
     return () => observer.disconnect();
-  }, [hasMore, rows.length, chunkSize]);
+  }, [hasMore, canLoadMore, rows.length, chunkSize, onLoadMore]);
 
   const onTabChange = (next: LeaderboardSort) => {
     setSort(next);
@@ -439,7 +352,28 @@ export function PluginLeaderboard({
         ) : null}
       </div>
 
-      {hasMore ? <div ref={sentinelRef} className="h-10" aria-hidden /> : null}
+      {hasMore || canLoadMore ? (
+        <div ref={sentinelRef} className="h-10" aria-hidden />
+      ) : null}
+
+      {!hasMore && more === "loading" ? (
+        <p className="py-6 text-center text-sm text-muted-foreground">
+          Loading more plugins…
+        </p>
+      ) : null}
+
+      {!hasMore && more === "failed" ? (
+        <p className="py-6 text-center text-sm text-muted-foreground">
+          The rest of the list didn’t load.{" "}
+          <button
+            type="button"
+            onClick={onRetry}
+            className="border-b border-dashed border-input text-foreground"
+          >
+            Try again
+          </button>
+        </p>
+      ) : null}
     </div>
   );
 }
