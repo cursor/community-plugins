@@ -19,6 +19,7 @@ export async function GET(request: NextRequest) {
     if (
       summary.inserted +
       summary.updated +
+      summary.relisted +
       summary.linked +
       summary.deactivated
     ) {
