@@ -106,7 +106,7 @@ export default function AboutPage() {
         </p>
         <p>
           Apps rank the same way by installs, which include installs into Grok
-          Build from cursor.directory.
+          Build from grok-build.directory.
         </p>
       </section>
 

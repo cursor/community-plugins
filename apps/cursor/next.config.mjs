@@ -28,6 +28,20 @@ const nextConfig = {
   redirects: async () => {
     return [
       {
+        // The site moved from cursor.directory to grok-build.directory, so a
+        // page asked for on the old address goes to the same path on the new
+        // one. These paths keep answering on the old address:
+        //   /api          admins' MCP setups point at cursor.directory/api/mcp,
+        //                 and the Grok Bot Directory posts to /api/plugins/revalidate
+        //   /.well-known  the OAuth metadata an MCP client reads before /api/mcp
+        //   /oauth        the consent page that sign-in flow sends the admin to
+        //   /auth         the callback of a sign-in started on the old address
+        source: "/:path((?!api/|\\.well-known/|oauth/|auth/|_next/).*)",
+        has: [{ type: "host", value: "(?:www\\.)?cursor\\.directory" }],
+        destination: "https://grok-build.directory/:path",
+        permanent: true,
+      },
+      {
         source: "/plugins",
         destination: "/",
         permanent: true,

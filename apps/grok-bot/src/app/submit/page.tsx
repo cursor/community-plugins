@@ -37,7 +37,7 @@ export default async function SubmitPage({ searchParams }: Props) {
           <h1 className="page-title">Submit an app</h1>
           <p className="lede">
             Share an MCP server or skills your bots can use. Every app gets a
-            security check before it’s listed, here and on cursor.directory.
+            security check before it’s listed, here and on grok-build.directory.
           </p>
           <AppSubmitForm />
         </>

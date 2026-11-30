@@ -2,7 +2,7 @@
 
 The directory of plugins from the Grok Build community.
 
-**[cursor.directory](https://cursor.directory)**
+**[grok-build.directory](https://grok-build.directory)**
 
 ---
 
@@ -75,7 +75,7 @@ All content is submitted through the website — no pull requests needed for dat
 
 ### Submit a Plugin
 
-1. Go to [cursor.directory/plugins/new](https://cursor.directory/plugins/new)
+1. Go to [grok-build.directory/plugins/new](https://grok-build.directory/plugins/new)
 2. Sign in with GitHub or Google
 3. Paste a GitHub repo URL — we auto-detect components following the [Open Plugins](https://open-plugins.com) standard
 4. Click **Submit**
@@ -232,7 +232,7 @@ delete from public.admins where email = 'jane@cursor.com';
    {
      "mcpServers": {
        "community-plugins": {
-         "url": "https://cursor.directory/api/mcp",
+         "url": "https://grok-build.directory/api/mcp",
          "auth": {
            "CLIENT_ID": "12bb4179-e29a-4f99-a718-335ef4d0edb2",
            "scopes": ["email"]

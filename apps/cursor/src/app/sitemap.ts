@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { cacheLife, cacheTag } from "next/cache";
 import { getCompanies, getPluginListing } from "@/data/queries";
 
-const BASE_URL = "https://cursor.directory";
+const BASE_URL = "https://grok-build.directory";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   "use cache";

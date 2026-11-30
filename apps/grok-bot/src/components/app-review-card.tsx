@@ -8,7 +8,7 @@ import { appContents } from "@/lib/app-categories";
 import { formatRelativeDate } from "@/lib/format";
 import { AppLogo } from "./app-logo";
 
-const CURSOR_DIRECTORY_URL = "https://cursor.directory";
+const CURSOR_DIRECTORY_URL = "https://grok-build.directory";
 
 const ACTIONS: Record<AppAdminTab, [AppModeration, string, string][]> = {
   queue: [
@@ -108,7 +108,7 @@ export function AppReviewCard({
             className="muted"
             style={{ fontSize: 13 }}
           >
-            On cursor.directory ↗
+            On grok-build.directory ↗
           </a>
         </div>
         <p className="sub-desc" style={{ WebkitLineClamp: "unset" }}>
