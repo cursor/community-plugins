@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { Login } from "@/components/login";
 
 export const metadata: Metadata = {
-  title: "Sign in | Grok Build Directory",
+  title: "Sign in",
   description:
     "Sign in to Grok Build Directory to submit plugins, star your favorites, and connect with the community.",
   openGraph: {

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { MembersPageContent } from "@/components/members/members-page-content";
 
 export const metadata: Metadata = {
-  title: "Companies | Grok Build Directory",
+  title: "Companies",
   description: "Companies building with Grok Build.",
   openGraph: {
     title: "Companies | Grok Build Directory",

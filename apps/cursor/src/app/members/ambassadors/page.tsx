@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { MembersPageContent } from "@/components/members/members-page-content";
 
 export const metadata: Metadata = {
-  title: "Ambassadors | Grok Build Directory",
+  title: "Ambassadors",
   description:
     "Cursor Ambassadors helping the community build with Grok Build.",
   openGraph: {

@@ -12,7 +12,8 @@ export async function generateMetadata({ params }: { params: Params }) {
 
   const title = `${data?.name}'s Profile | Grok Build Directory`;
   return {
-    title,
+    // The root layout's title template adds the site name.
+    title: `${data?.name}'s Profile`,
     openGraph: { title },
     twitter: { title },
   };

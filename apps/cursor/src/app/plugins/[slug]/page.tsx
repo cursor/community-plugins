@@ -20,7 +20,8 @@ export async function generateMetadata({
     const title = `${plugin.name} | Grok Build Directory`;
     const description = plugin.description ?? undefined;
     return {
-      title,
+      // The root layout's title template adds the site name.
+      title: plugin.name,
       description,
       openGraph: {
         title,
@@ -35,7 +36,7 @@ export async function generateMetadata({
 
   if (plugin && !plugin.active) {
     return {
-      title: `${plugin.name} | Grok Build Directory`,
+      title: plugin.name,
       robots: { index: false },
     };
   }
