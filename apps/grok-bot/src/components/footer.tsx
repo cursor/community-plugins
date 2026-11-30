@@ -26,7 +26,7 @@ const COLUMNS: [string, [href: string, label: string][]][] = [
   [
     "Community",
     [
-      ["https://cursor.directory", "cursor.directory"],
+      ["https://grok-build.directory", "grok-build.directory"],
       ["https://github.com/cursor/community-plugins", "GitHub"],
     ],
   ],

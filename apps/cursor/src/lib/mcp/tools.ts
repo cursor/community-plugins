@@ -680,7 +680,7 @@ export function registerModerationTools(server: McpServer) {
     {
       title: "Sync marketplace plugins",
       description:
-        "Refresh official plugins from the Grok Build Marketplace (same sync as the daily cron) so new or updated marketplace plugins appear on cursor.directory and grok-bot.directory. Pass `plugin` to refresh one specific plugin immediately (by marketplace ID, marketplace name, display name, or directory slug); omit `plugin` to sync the entire marketplace catalog.",
+        "Refresh official plugins from the Grok Build Marketplace (same sync as the daily cron) so new or updated marketplace plugins appear on grok-build.directory and grok-bot.directory. Pass `plugin` to refresh one specific plugin immediately (by marketplace ID, marketplace name, display name, or directory slug); omit `plugin` to sync the entire marketplace catalog.",
       inputSchema: z.object({
         plugin: z
           .string()

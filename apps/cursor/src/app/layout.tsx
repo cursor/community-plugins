@@ -26,12 +26,12 @@ export const metadata: Metadata = {
       url: "/favicon.svg",
     },
   ],
-  metadataBase: new URL("https://cursor.directory"),
+  metadataBase: new URL("https://grok-build.directory"),
   openGraph: {
     title: "Grok Build Directory",
     description:
       "Discover plugins, MCP servers, rules, and resources for Grok Build.",
-    url: "https://cursor.directory",
+    url: "https://grok-build.directory",
     siteName: "Grok Build Directory",
     locale: "en_US",
     type: "website",

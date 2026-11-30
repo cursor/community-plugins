@@ -25,7 +25,7 @@ function ogSiteOrigin(): string {
   const configured = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "");
   if (configured) return configured;
   if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`;
-  return "https://cursor.directory";
+  return "https://grok-build.directory";
 }
 
 /**
@@ -213,7 +213,7 @@ export function OGLayout({ children }: { children: ReactElement }) {
             letterSpacing: "0.01em",
           }}
         >
-          cursor.directory
+          grok-build.directory
         </span>
       </div>
     </div>

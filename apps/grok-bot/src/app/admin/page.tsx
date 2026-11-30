@@ -192,7 +192,7 @@ async function AppAdmin({
     queue:
       counts.queue === 0
         ? "Nothing waiting. Apps the security scan finds safe are listed automatically."
-        : `${counts.queue} waiting. Flagged and failed scans first. Decisions here apply on cursor.directory too.`,
+        : `${counts.queue} waiting. Flagged and failed scans first. Decisions here apply on grok-build.directory too.`,
     listed:
       "Community apps live on both sites, most recently updated first. Official apps follow the Grok Build Marketplace and aren’t shown here.",
     removed:

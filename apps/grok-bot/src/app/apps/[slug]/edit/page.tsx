@@ -21,8 +21,8 @@ export default async function EditAppPage({ params }: Props) {
     <div className="shell page submit-page">
       <h1 className="page-title">Edit {app.name}</h1>
       <p className="lede">
-        Change how your app is listed here and on cursor.directory. Its address
-        stays the same.
+        Change how your app is listed here and on grok-build.directory. Its
+        address stays the same.
       </p>
       <AppEditForm app={app} />
     </div>
