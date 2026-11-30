@@ -2,15 +2,18 @@ import type { Metadata } from "next";
 import { MembersPageContent } from "@/components/members/members-page-content";
 
 export const metadata: Metadata = {
-  title: "Ambassadors | Cursor Directory",
-  description: "Cursor Ambassadors helping the community build with Cursor.",
+  title: "Ambassadors | Grok Build Directory",
+  description:
+    "Cursor Ambassadors helping the community build with Grok Build.",
   openGraph: {
-    title: "Ambassadors | Cursor Directory",
-    description: "Cursor Ambassadors helping the community build with Cursor.",
+    title: "Ambassadors | Grok Build Directory",
+    description:
+      "Cursor Ambassadors helping the community build with Grok Build.",
   },
   twitter: {
-    title: "Ambassadors | Cursor Directory",
-    description: "Cursor Ambassadors helping the community build with Cursor.",
+    title: "Ambassadors | Grok Build Directory",
+    description:
+      "Cursor Ambassadors helping the community build with Grok Build.",
   },
 };
 

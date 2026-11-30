@@ -145,7 +145,7 @@ export function PluginDetailView({ plugin }: { plugin: PluginRow }) {
               onClick={handleInstall}
               className="flex items-center gap-1.5 rounded-full bg-foreground px-4 py-1.5 text-sm font-medium text-background transition-opacity hover:opacity-90"
             >
-              <span>Install from Cursor Marketplace</span>
+              <span>Install from Grok Build Marketplace</span>
               <ExternalLinkIcon />
             </Link>
           )}

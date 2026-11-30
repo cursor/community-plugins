@@ -6,7 +6,7 @@
 // handlers and/or Cursor's URL parser silently drop or truncate the URL,
 // causing the editor to either no-op or throw "URI malformed" on its
 // decodeURIComponent call. Above the threshold we fall back to copy-to-clipboard
-// instead of a broken Add to Cursor button. See community-plugins#363.
+// instead of a broken Add to Grok Build button. See community-plugins#363.
 export const MAX_DEEPLINK_URL_LENGTH = 8000;
 
 /** Component kinds installable via a `name` + `text` deeplink. */

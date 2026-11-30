@@ -8,7 +8,7 @@ export default async function Image() {
   return ogResponse(
     await renderListingOGBytes(
       "Submit a Plugin",
-      "Share your Cursor plugin with the community",
+      "Share your Grok Build plugin with the community",
     ),
   );
 }

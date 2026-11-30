@@ -37,7 +37,7 @@ function HomeLink() {
   return (
     <div className="mt-6 flex justify-end">
       <Link href="/" className={buttonVariants({ variant: "outline" })}>
-        Back to Cursor Directory
+        Back to Grok Build Directory
       </Link>
     </div>
   );
@@ -73,7 +73,7 @@ async function ConsentContent({
     return (
       <Card title="Invalid authorization request">
         <p>
-          The link is missing its authorization ID. Start again from Cursor.
+          The link is missing its authorization ID. Start again from Grok Build.
         </p>
         <HomeLink />
       </Card>
@@ -95,7 +95,7 @@ async function ConsentContent({
   if (error || !details) {
     return (
       <Card title="Authorization request expired">
-        <p>This request is no longer valid. Start again from Cursor.</p>
+        <p>This request is no longer valid. Start again from Grok Build.</p>
         <HomeLink />
       </Card>
     );
@@ -123,7 +123,7 @@ async function ConsentContent({
         <Card title="Admins only">
           {signedInAs}
           <p>
-            The Community Plugins MCP server is only available to Cursor
+            The Community Plugins MCP server is only available to Grok Build
             Directory admins.
           </p>
           <HomeLink />
@@ -156,8 +156,8 @@ async function ConsentContent({
       <Card title="Unknown application">
         <p>
           <span className="text-foreground">{client.name}</span> is not an
-          approved Cursor Directory application, so it can&apos;t be authorized
-          here.
+          approved Grok Build Directory application, so it can&apos;t be
+          authorized here.
         </p>
         <ConsentDecision authorizationId={authorizationId} />
       </Card>
@@ -171,7 +171,7 @@ async function ConsentContent({
         <p>
           <span className="text-foreground">{client.name}</span> is asking to
           connect to the Community Plugins MCP server, which is only available
-          to Cursor Directory admins.
+          to Grok Build Directory admins.
         </p>
         <ConsentDecision authorizationId={authorizationId} />
       </Card>

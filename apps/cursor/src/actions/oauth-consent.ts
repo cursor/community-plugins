@@ -30,7 +30,7 @@ export const approveOAuthAuthorizationAction = adminActionClient
 
     if (error || !details) {
       throw new ActionError(
-        "This authorization request has expired. Start again from Cursor.",
+        "This authorization request has expired. Start again from Grok Build.",
       );
     }
 
@@ -49,7 +49,7 @@ export const approveOAuthAuthorizationAction = adminActionClient
 
     if (approveError || !data) {
       throw new ActionError(
-        "Could not approve the request. Start again from Cursor.",
+        "Could not approve the request. Start again from Grok Build.",
       );
     }
 

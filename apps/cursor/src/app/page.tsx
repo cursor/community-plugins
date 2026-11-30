@@ -9,15 +9,15 @@ import {
 } from "@/data/queries";
 
 export const metadata: Metadata = {
-  title: "Cursor Directory - Plugins for Cursor",
-  description: "Discover plugins built by the Cursor community.",
+  title: "Grok Build Directory - Plugins for Grok Build",
+  description: "Discover plugins built by the Grok Build community.",
   openGraph: {
-    title: "Cursor Directory - Plugins for Cursor",
-    description: "Discover plugins built by the Cursor community.",
+    title: "Grok Build Directory - Plugins for Grok Build",
+    description: "Discover plugins built by the Grok Build community.",
   },
   twitter: {
-    title: "Cursor Directory - Plugins for Cursor",
-    description: "Discover plugins built by the Cursor community.",
+    title: "Grok Build Directory - Plugins for Grok Build",
+    description: "Discover plugins built by the Grok Build community.",
   },
 };
 

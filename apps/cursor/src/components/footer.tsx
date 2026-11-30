@@ -25,7 +25,7 @@ const columns = [
     links: [
       {
         href: "https://cursor.com/learn?utm_source=cursor-directory&utm_medium=referral&utm_campaign=footer",
-        label: "Learn Cursor",
+        label: "Learn Grok Build",
         external: true,
       },
       {
@@ -60,7 +60,7 @@ const columns = [
 
 const socials = [
   {
-    href: "https://x.com/cursor_ai",
+    href: "https://x.com/build",
     label: "X",
     icon: (
       <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
@@ -160,7 +160,7 @@ export function Footer() {
           <div className="flex items-center">
             <img
               src="/logo-lockup.svg"
-              alt="Cursor Directory"
+              alt="Grok Build Directory"
               className="h-[18px] w-auto opacity-40 dark:brightness-100 brightness-0"
             />
           </div>

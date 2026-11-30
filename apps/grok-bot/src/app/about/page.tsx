@@ -105,8 +105,8 @@ export default function AboutPage() {
           Adds made anywhere else aren’t counted.
         </p>
         <p>
-          Apps rank the same way by installs, which include installs into Cursor
-          from cursor.directory.
+          Apps rank the same way by installs, which include installs into Grok
+          Build from cursor.directory.
         </p>
       </section>
 

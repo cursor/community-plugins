@@ -10,7 +10,7 @@ export async function generateMetadata({ params }: { params: Params }) {
 
   const { data } = await getCompanyProfile(slug);
 
-  const title = `${data?.name}'s Profile | Cursor Directory`;
+  const title = `${data?.name}'s Profile | Grok Build Directory`;
   return {
     title,
     openGraph: { title },

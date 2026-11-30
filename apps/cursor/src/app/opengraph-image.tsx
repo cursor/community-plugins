@@ -1,7 +1,7 @@
 import { cacheLife } from "next/cache";
 import { CursorIcon, OG, OGLayout, ogResponse, renderOGBytes } from "@/lib/og";
 
-export const alt = "Cursor Directory";
+export const alt = "Grok Build Directory";
 export const size = { width: OG.width, height: OG.height };
 export const contentType = "image/png";
 
@@ -31,7 +31,7 @@ async function renderImage() {
             lineHeight: 1,
           }}
         >
-          Cursor Directory
+          Grok Build Directory
         </div>
         <div
           style={{

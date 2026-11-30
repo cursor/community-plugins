@@ -17,7 +17,7 @@ export async function generateMetadata({
     return { title: "Plugin Not Found" };
   }
   if (plugin?.active) {
-    const title = `${plugin.name} | Cursor Directory`;
+    const title = `${plugin.name} | Grok Build Directory`;
     const description = plugin.description ?? undefined;
     return {
       title,
@@ -35,7 +35,7 @@ export async function generateMetadata({
 
   if (plugin && !plugin.active) {
     return {
-      title: `${plugin.name} | Cursor Directory`,
+      title: `${plugin.name} | Grok Build Directory`,
       robots: { index: false },
     };
   }

@@ -18,7 +18,7 @@ export function CursorDeepLink({ mcp_link, onInstall }: Props) {
       className="rounded-md border border-border px-2 py-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
       onClick={onInstall}
     >
-      Add to Cursor
+      Add to Grok Build
     </a>
   );
 }

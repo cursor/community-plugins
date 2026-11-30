@@ -10,8 +10,8 @@ import { getSession } from "@/utils/supabase/auth";
 type Params = Promise<{ slug: string }>;
 
 export const metadata: Metadata = {
-  title: "Edit MCP | Cursor Directory",
-  description: "Edit your MCP server on Cursor Directory.",
+  title: "Edit MCP | Grok Build Directory",
+  description: "Edit your MCP server on Grok Build Directory.",
 };
 
 /**

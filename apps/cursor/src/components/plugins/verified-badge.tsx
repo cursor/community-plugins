@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
-const TOOLTIP = "Verified by Cursor Directory";
+const TOOLTIP = "Verified by Grok Build Directory";
 
 export function VerifiedBadge({
   size = "sm",

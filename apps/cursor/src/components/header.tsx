@@ -62,7 +62,7 @@ export function Header() {
           <Link href="/" className="flex items-center text-foreground">
             <img
               src="/logo-lockup.svg"
-              alt="Cursor Directory"
+              alt="Grok Build Directory"
               className="h-[18px] w-auto dark:brightness-100 brightness-0"
             />
           </Link>

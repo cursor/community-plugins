@@ -611,7 +611,7 @@ function resolveCatalogTarget(
     if (!existingRow.marketplace_plugin_id) {
       throw new MarketplaceSyncError(
         "not_found",
-        `"${existingRow.slug}" is a community plugin, not linked to a public Cursor Marketplace plugin.`,
+        `"${existingRow.slug}" is a community plugin, not linked to a public Grok Build Marketplace plugin.`,
       );
     }
     const liveMatch = catalog.find(

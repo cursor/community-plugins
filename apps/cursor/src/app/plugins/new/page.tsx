@@ -5,18 +5,18 @@ import { PluginForm } from "@/components/forms/plugin-form";
 import { getSession } from "@/utils/supabase/auth";
 
 export const metadata: Metadata = {
-  title: "Submit a Plugin | Cursor Directory",
+  title: "Submit a Plugin | Grok Build Directory",
   description:
-    "Submit a plugin to Cursor Directory and reach 300k+ developers.",
+    "Submit a plugin to Grok Build Directory and reach 300k+ developers.",
   openGraph: {
-    title: "Submit a Plugin | Cursor Directory",
+    title: "Submit a Plugin | Grok Build Directory",
     description:
-      "Submit a plugin to Cursor Directory and reach 300k+ developers.",
+      "Submit a plugin to Grok Build Directory and reach 300k+ developers.",
   },
   twitter: {
-    title: "Submit a Plugin | Cursor Directory",
+    title: "Submit a Plugin | Grok Build Directory",
     description:
-      "Submit a plugin to Cursor Directory and reach 300k+ developers.",
+      "Submit a plugin to Grok Build Directory and reach 300k+ developers.",
   },
 };
 

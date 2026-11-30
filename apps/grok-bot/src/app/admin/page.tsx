@@ -194,7 +194,7 @@ async function AppAdmin({
         ? "Nothing waiting. Apps the security scan finds safe are listed automatically."
         : `${counts.queue} waiting. Flagged and failed scans first. Decisions here apply on cursor.directory too.`,
     listed:
-      "Community apps live on both sites, most recently updated first. Official apps follow the Cursor Marketplace and aren’t shown here.",
+      "Community apps live on both sites, most recently updated first. Official apps follow the Grok Build Marketplace and aren’t shown here.",
     removed:
       "Unpublished and blocked apps. Relist one to put it back on both sites.",
   };
