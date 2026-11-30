@@ -12,7 +12,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { refreshGrokBotAddable } from "./grok-bot-add";
 import { insertPlugin } from "./insert";
-import { slugify } from "./slug";
+import { MAX_SLUG_LENGTH, slugify } from "./slug";
 
 const CATALOG_URL = `${process.env.MARKETPLACE_API_URL ?? "https://api2.cursor.sh"}/aiserver.v1.DashboardService/ListMarketplacePlugins`;
 
@@ -104,7 +104,21 @@ function repositoryFor(p: CatalogPlugin): string | null {
   return base ?? httpUrl(p.repositoryUrl);
 }
 
-function componentsFor(p: CatalogPlugin) {
+type CatalogComponent = {
+  type: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  metadata: Record<string, unknown>;
+};
+
+/**
+ * The plugin's parts as component rows. A plugin's components are unique by
+ * type and slug, and the catalog can name a part twice (Motion lists the
+ * same MCP server two times): an exact repeat is dropped, and parts of one
+ * type that would share a slug get numbered ones.
+ */
+function componentsFor(p: CatalogPlugin): CatalogComponent[] {
   const parts: [string, z.infer<typeof Part>[]][] = [
     ["mcp_server", p.mcpServers],
     ["skill", p.skills],
@@ -113,14 +127,38 @@ function componentsFor(p: CatalogPlugin) {
     ["hook", p.hooks],
     ["agent", p.subagents],
   ];
-  return parts.flatMap(([type, list]) =>
-    list.map((part) => ({
-      type,
-      name: part.name,
-      description: part.description || null,
-      metadata: part.sourceUrl ? { source_url: part.sourceUrl } : {},
-    })),
-  );
+  const seen = new Set<string>();
+  const taken = new Set<string>();
+  const components: CatalogComponent[] = [];
+  for (const [type, list] of parts) {
+    for (const part of list) {
+      const key = JSON.stringify([
+        type,
+        part.name,
+        part.description,
+        part.sourceUrl ?? null,
+      ]);
+      if (seen.has(key)) continue;
+      seen.add(key);
+
+      const base = slugify(part.name) || `${type}-${components.length + 1}`;
+      let slug = base;
+      for (let n = 2; taken.has(`${type}:${slug}`); n++) {
+        const suffix = `-${n}`;
+        slug = `${base.slice(0, MAX_SLUG_LENGTH - suffix.length)}${suffix}`;
+      }
+      taken.add(`${type}:${slug}`);
+
+      components.push({
+        type,
+        name: part.name,
+        slug,
+        description: part.description || null,
+        metadata: part.sourceUrl ? { source_url: part.sourceUrl } : {},
+      });
+    }
+  }
+  return components;
 }
 
 function marketplaceFields(p: CatalogPlugin) {
@@ -165,11 +203,16 @@ type ExistingPlugin = {
   discovery_source: string | null;
   marketplace_plugin_id: string | null;
   marketplace_updated_at: string | null;
+  active: boolean;
+  scan_status: string;
+  permanently_blocked: boolean;
 };
 
 export type SyncPluginAction =
   | "inserted"
   | "updated"
+  /** Hidden when it left the catalog, and listed again now that it's back. */
+  | "relisted"
   | "linked"
   | "unchanged"
   | "deactivated";
@@ -186,6 +229,7 @@ export type SyncSummary = {
   catalog: number;
   inserted: number;
   updated: number;
+  relisted: number;
   linked: number;
   unchanged: number;
   deactivated: number;
@@ -213,7 +257,7 @@ async function fetchExisting(
     const { data, error } = await supabase
       .from("plugins")
       .select(
-        "id, name, slug, repository, discovery_source, marketplace_plugin_id, marketplace_updated_at",
+        "id, name, slug, repository, discovery_source, marketplace_plugin_id, marketplace_updated_at, active, scan_status, permanently_blocked",
       )
       .order("id")
       .range(from, from + pageSize - 1);
@@ -236,13 +280,45 @@ async function replaceComponents(
   const rows = componentsFor(p).map((c, i) => ({
     ...c,
     plugin_id: pluginId,
-    slug: slugify(c.name) || `${c.type}-${i + 1}`,
     content: null,
     sort_order: i,
   }));
   if (rows.length === 0) return;
   const { error } = await supabase.from("plugin_components").insert(rows);
   if (error) throw new Error(error.message);
+}
+
+// The decisions in `plugin_moderation_events` that list or hide a plugin.
+const LISTING_ACTIONS = ["approve", "approve_flagged", "unpublish", "block"];
+
+/**
+ * Whether the sync may list a hidden imported plugin again now that the
+ * marketplace lists it. The sync hides a plugin that leaves the catalog and
+ * records nothing, so a hidden one comes back unless something else keeps it
+ * down: a block, a security scan that's pending or flagged it, or an
+ * unpublish (an admin's, or the stale clean-up's) nobody has reversed since.
+ */
+async function canRelist(
+  supabase: SupabaseClient,
+  plugin: ExistingPlugin,
+): Promise<boolean> {
+  if (plugin.permanently_blocked) return false;
+  if (plugin.scan_status !== "unscanned" && plugin.scan_status !== "safe") {
+    return false;
+  }
+  const { data, error } = await supabase
+    .from("plugin_moderation_events")
+    .select("action")
+    .eq("plugin_id", plugin.id)
+    .in("action", LISTING_ACTIONS)
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
+    .limit(1);
+  if (error) {
+    throw new Error(`Reading moderation events failed: ${error.message}`);
+  }
+  const last = data?.[0]?.action;
+  return last !== "unpublish" && last !== "block";
 }
 
 type SyncState = {
@@ -263,7 +339,12 @@ async function syncOneCatalogPlugin(
 
   if (known) {
     const imported = known.discovery_source === "marketplace";
+    // An imported plugin is hidden when it leaves the catalog (see
+    // deactivateGonePlugin). It's in the catalog again, so it goes back up.
+    const relist =
+      imported && !known.active && (await canRelist(supabase, known));
     if (
+      !relist &&
       !options.force &&
       known.marketplace_updated_at &&
       link.marketplace_updated_at &&
@@ -288,15 +369,18 @@ async function syncOneCatalogPlugin(
               ...marketplaceFields(p),
               name: nextName,
               ...link,
+              ...(relist ? { active: true } : {}),
             }
           : link,
       )
       .eq("id", known.id);
     if (error) throw new Error(error.message);
     if (imported) await replaceComponents(supabase, known.id, p);
-    options.log(`[updated] ${label}`);
+    if (relist) known.active = true;
+    const action = relist ? "relisted" : "updated";
+    options.log(`[${action}] ${label}`);
     return {
-      action: "updated",
+      action,
       id: known.id,
       slug: known.slug,
       name: nextName,
@@ -421,9 +505,10 @@ function buildSyncState(existing: ExistingPlugin[]): SyncState {
 /**
  * Brings `plugins` in line with the marketplace. New plugins are inserted
  * (listed at once: the marketplace already reviewed them), changed ones are
- * rewritten, and ones that left the catalog are deactivated. A community
- * plugin with the same name and repository is linked instead of duplicated;
- * it keeps its own components, which carry real configs. Needs a
+ * rewritten, ones that left the catalog are deactivated, and ones that come
+ * back are listed again unless moderation took them down (see canRelist). A
+ * community plugin with the same name and repository is linked instead of
+ * duplicated; it keeps its own components, which carry real configs. Needs a
  * service-role client.
  */
 export async function syncMarketplacePlugins(
@@ -440,6 +525,7 @@ export async function syncMarketplacePlugins(
     catalog: catalog.length,
     inserted: 0,
     updated: 0,
+    relisted: 0,
     linked: 0,
     unchanged: 0,
     deactivated: 0,
