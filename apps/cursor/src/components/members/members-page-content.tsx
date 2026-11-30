@@ -48,7 +48,7 @@ export async function MembersPageContent({ tab }: { tab: MembersTab }) {
           <h1 className="marketing-page-title">Members</h1>
           <p className="marketing-copy max-w-2xl">
             {formatCount(totalUsers?.count ?? 0)}+ developers and companies
-            building with Cursor.
+            building with Grok Build.
           </p>
         </div>
 

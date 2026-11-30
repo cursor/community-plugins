@@ -10,8 +10,8 @@ import { getSession } from "@/utils/supabase/auth";
 type Params = Promise<{ slug: string }>;
 
 export const metadata: Metadata = {
-  title: "Edit Plugin | Cursor Directory",
-  description: "Edit your plugin on Cursor Directory.",
+  title: "Edit Plugin",
+  description: "Edit your plugin on Grok Build Directory.",
 };
 
 /**

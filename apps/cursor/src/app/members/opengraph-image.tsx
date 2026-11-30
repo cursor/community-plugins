@@ -8,7 +8,7 @@ export default async function Image() {
   return ogResponse(
     await renderListingOGBytes(
       "Members",
-      "Thousands of developers and companies building with Cursor",
+      "Thousands of developers and companies building with Grok Build",
     ),
   );
 }

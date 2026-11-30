@@ -34,7 +34,7 @@ const handler = withMcpAuth(
         {
           error: "forbidden",
           error_description:
-            "Only Cursor Directory admins can use the Community Plugins MCP server.",
+            "Only Grok Build Directory admins can use the Community Plugins MCP server.",
         },
         { status: 403 },
       );

@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: { params: Params }) {
   const { data } = await getUserProfile(slug);
 
   return {
-    title: `${data?.name}'s Following | Cursor Directory`,
+    title: `${data?.name}'s Following`,
   };
 }
 

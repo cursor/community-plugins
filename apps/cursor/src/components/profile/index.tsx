@@ -64,7 +64,7 @@ export async function Profile({
       </ProfileTabs>
 
       <div className="mt-10 flex items-center justify-between border-t border-border pt-6 text-sm text-muted-foreground">
-        <span>Joined Cursor Directory</span>
+        <span>Joined Grok Build Directory</span>
         {format(new Date(data?.created_at), "MMM d, yyyy")}
       </div>
     </div>

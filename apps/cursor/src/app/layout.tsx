@@ -15,11 +15,11 @@ import { cursorGothic } from "@/styles/fonts";
 
 export const metadata: Metadata = {
   title: {
-    default: "Cursor Directory",
-    template: "%s | Cursor Directory",
+    default: "Grok Build Directory",
+    template: "%s | Grok Build Directory",
   },
   description:
-    "Discover plugins, MCP servers, rules, and resources for Cursor — the AI code editor. Join thousands of developers.",
+    "Discover plugins, MCP servers, rules, and resources for Grok Build. Join thousands of developers.",
   icons: [
     {
       rel: "icon",
@@ -28,19 +28,19 @@ export const metadata: Metadata = {
   ],
   metadataBase: new URL("https://cursor.directory"),
   openGraph: {
-    title: "Cursor Directory",
+    title: "Grok Build Directory",
     description:
-      "Discover plugins, MCP servers, rules, and resources for Cursor — the AI code editor.",
+      "Discover plugins, MCP servers, rules, and resources for Grok Build.",
     url: "https://cursor.directory",
-    siteName: "Cursor Directory",
+    siteName: "Grok Build Directory",
     locale: "en_US",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Cursor Directory",
+    title: "Grok Build Directory",
     description:
-      "Discover plugins, MCP servers, rules, and resources for Cursor — the AI code editor.",
+      "Discover plugins, MCP servers, rules, and resources for Grok Build.",
   },
 };
 

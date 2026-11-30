@@ -2,15 +2,15 @@ import type { Metadata } from "next";
 import { MembersPageContent } from "@/components/members/members-page-content";
 
 export const metadata: Metadata = {
-  title: "Companies | Cursor Directory",
-  description: "Companies building with Cursor.",
+  title: "Companies",
+  description: "Companies building with Grok Build.",
   openGraph: {
-    title: "Companies | Cursor Directory",
-    description: "Companies building with Cursor.",
+    title: "Companies | Grok Build Directory",
+    description: "Companies building with Grok Build.",
   },
   twitter: {
-    title: "Companies | Cursor Directory",
-    description: "Companies building with Cursor.",
+    title: "Companies | Grok Build Directory",
+    description: "Companies building with Grok Build.",
   },
 };
 

@@ -3,18 +3,18 @@ import { Suspense } from "react";
 import { Login } from "@/components/login";
 
 export const metadata: Metadata = {
-  title: "Sign in | Cursor Directory",
+  title: "Sign in",
   description:
-    "Sign in to Cursor Directory to submit plugins, star your favorites, and connect with the community.",
+    "Sign in to Grok Build Directory to submit plugins, star your favorites, and connect with the community.",
   openGraph: {
-    title: "Sign in | Cursor Directory",
+    title: "Sign in | Grok Build Directory",
     description:
-      "Sign in to Cursor Directory to submit plugins, star your favorites, and connect with the community.",
+      "Sign in to Grok Build Directory to submit plugins, star your favorites, and connect with the community.",
   },
   twitter: {
-    title: "Sign in | Cursor Directory",
+    title: "Sign in | Grok Build Directory",
     description:
-      "Sign in to Cursor Directory to submit plugins, star your favorites, and connect with the community.",
+      "Sign in to Grok Build Directory to submit plugins, star your favorites, and connect with the community.",
   },
 };
 

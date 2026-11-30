@@ -738,7 +738,7 @@ export async function parseGitHubPlugin(
     description:
       (manifest.description as string) ||
       repoMeta?.description ||
-      `${repo} plugin for Cursor`,
+      `${repo} plugin for Grok Build`,
     version: (manifest.version as string) || "1.0.0",
     logo: logo ?? repoMeta?.owner_avatar ?? undefined,
     homepage: (manifest.homepage as string) || repoMeta?.homepage || undefined,

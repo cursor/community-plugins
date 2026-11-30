@@ -13,7 +13,7 @@ const KIND_LABELS: Record<DeepLinkKind, string> = {
 };
 
 /**
- * "Add to Cursor" deeplink for a rule/command component, falling back to a
+ * "Add to Grok Build" deeplink for a rule/command component, falling back to a
  * copy-to-clipboard button when the content is too large for a reliable
  * `cursor://` URL.
  */
@@ -35,7 +35,7 @@ export function AddToCursorOrCopy({
       <CopyButton
         text={content}
         onCopy={onInstall}
-        title={`${KIND_LABELS[kind]} too large to install via deeplink — copy and paste into Cursor`}
+        title={`${KIND_LABELS[kind]} too large to install via deeplink — copy and paste into Grok Build`}
       />
     );
   }
@@ -46,7 +46,7 @@ export function AddToCursorOrCopy({
       className="shrink-0 rounded-md border border-border px-2 py-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
       onClick={onInstall}
     >
-      Add to Cursor
+      Add to Grok Build
     </a>
   );
 }

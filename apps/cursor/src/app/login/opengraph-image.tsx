@@ -6,6 +6,6 @@ export const contentType = "image/png";
 
 export default async function Image() {
   return ogResponse(
-    await renderListingOGBytes("Sign In", "Sign in to Cursor Directory"),
+    await renderListingOGBytes("Sign In", "Sign in to Grok Build Directory"),
   );
 }

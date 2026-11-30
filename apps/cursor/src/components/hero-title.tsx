@@ -9,7 +9,7 @@ export function HeroTitle({ totalUsers }: { totalUsers: number }) {
   return (
     <div className="mb-14 text-center">
       <h1 className="marketing-hero-title mx-auto mb-5 max-w-[980px] text-balance text-foreground">
-        Extend Cursor with community plugins.
+        Extend Grok Build with community plugins.
       </h1>
 
       <p className="marketing-copy mx-auto max-w-[760px] text-balance">

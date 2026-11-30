@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
-const TOOLTIP = "From the Cursor Marketplace";
+const TOOLTIP = "From the Grok Build Marketplace";
 
 export function OfficialBadge({
   size = "sm",

@@ -225,7 +225,7 @@ export function CompanyForm({
                         suggestions.length > 0 && (
                           <div className="absolute z-50 mt-1 w-full overflow-hidden rounded-md border border-border bg-popover shadow-md">
                             <div className="px-3 py-2 text-xs text-[#878787]">
-                              Already on Cursor Directory
+                              Already on Grok Build Directory
                             </div>
                             <ul className="max-h-[200px] overflow-y-auto">
                               {suggestions.map((company) => (
