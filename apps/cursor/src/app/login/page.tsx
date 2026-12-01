@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Login } from "@/components/login";
+import { SignInErrorNotice } from "@/components/sign-in-error";
 
 export const metadata: Metadata = {
   title: "Sign in",
@@ -23,6 +24,7 @@ export default function LoginPage() {
     <div className="flex min-h-[70vh] items-center justify-center px-4">
       <div className="w-full max-w-sm text-center">
         <Suspense fallback={null}>
+          <SignInErrorNotice />
           <Login />
         </Suspense>
       </div>

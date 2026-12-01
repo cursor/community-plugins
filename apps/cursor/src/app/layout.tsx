@@ -8,6 +8,7 @@ import { Header } from "@/components/header";
 import { JoinCTA } from "@/components/join-cta";
 import { GlobalModals } from "@/components/modals/global-modals";
 import { ScrollToTop } from "@/components/scroll-to-top";
+import { SignInErrorToast } from "@/components/sign-in-error";
 import { Toaster } from "@/components/ui/sonner";
 import { NuqsAdapter } from "@/lib/nuqs-static-adapter";
 import { cn } from "@/lib/utils";
@@ -87,6 +88,7 @@ export default async function RootLayout({
             <Footer />
 
             <Toaster />
+            <SignInErrorToast />
             <GlobalModals />
           </NuqsAdapter>
         </ThemeProvider>
