@@ -136,20 +136,23 @@ function buildRows(
 function PluginLogo({ item }: { item: LeaderboardItem }) {
   if (item.logo) {
     return (
-      <Avatar className="size-7 rounded-none shrink-0 border border-border bg-transparent">
+      <Avatar className="size-9 shrink-0 rounded-[10px] border border-border bg-card">
         <AvatarImage
           src={item.logo}
           alt={item.name}
           className={cn("object-cover", isSvgLogo(item.logo) && "invert")}
         />
-        <AvatarFallback className="rounded-none bg-transparent text-xs text-foreground">
+        <AvatarFallback className="rounded-[10px] bg-transparent text-xs text-foreground">
           {item.name.charAt(0).toUpperCase()}
         </AvatarFallback>
       </Avatar>
     );
   }
-  return <PluginIconFallback size={28} />;
+  return <PluginIconFallback size={36} />;
 }
+
+const rowClass =
+  "-mx-2 flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-accent";
 
 function ItemRow({
   rank,
@@ -161,33 +164,29 @@ function ItemRow({
   display: string;
 }) {
   return (
-    <Link
-      href={`/plugins/${item.slug}`}
-      className="group grid grid-cols-[44px_1fr_auto] items-center gap-4 border-b border-border py-3 transition-colors hover:text-foreground"
-    >
-      <span className="text-sm font-mono tabular-nums text-muted-foreground">
+    <Link href={`/plugins/${item.slug}`} className={rowClass}>
+      <span className="w-6 shrink-0 text-right text-xs tabular-nums text-text-tertiary">
         {rank}
       </span>
 
-      <div className="flex min-w-0 items-center gap-3">
-        <PluginLogo item={item} />
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5">
-            <span className="truncate text-sm font-medium text-foreground">
-              {item.name}
-            </span>
-            {item.verified ? <VerifiedBadge size="sm" /> : null}
-            {item.official ? <OfficialBadge size="sm" /> : null}
-          </div>
-          {item.description ? (
-            <p className="max-w-[60ch] truncate text-xs text-muted-foreground">
-              {item.description}
-            </p>
-          ) : null}
+      <PluginLogo item={item} />
+
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-1.5">
+          <span className="truncate text-sm font-medium text-foreground">
+            {item.name}
+          </span>
+          {item.verified ? <VerifiedBadge size="sm" /> : null}
+          {item.official ? <OfficialBadge size="sm" /> : null}
         </div>
+        {item.description ? (
+          <p className="truncate text-[13px] text-muted-foreground">
+            {item.description}
+          </p>
+        ) : null}
       </div>
 
-      <span className="text-right text-sm font-mono tabular-nums text-muted-foreground">
+      <span className="shrink-0 text-right text-xs tabular-nums text-muted-foreground">
         {display}
       </span>
     </Link>
@@ -209,16 +208,14 @@ function MoreRow({
   return (
     <Link
       href={href}
-      className="grid grid-cols-[44px_1fr_auto] items-center gap-4 border-b border-border py-2 text-xs text-muted-foreground transition-colors hover:text-foreground"
+      className={cn(rowClass, "py-2 text-xs text-muted-foreground")}
     >
-      <span aria-hidden />
-      <span className="truncate">
+      <span className="w-6 shrink-0" aria-hidden />
+      <span className="min-w-0 flex-1 truncate">
         +{count} more from <span className="text-foreground">{author}</span>
       </span>
-      {sort === "recent" ? (
-        <span aria-hidden />
-      ) : (
-        <span className="text-right font-mono tabular-nums">
+      {sort === "recent" ? null : (
+        <span className="shrink-0 text-right tabular-nums">
           {formatCount(totalMetric)} total
         </span>
       )}
@@ -226,10 +223,40 @@ function MoreRow({
   );
 }
 
+/** The Trending / Top / New switch, as pills. */
+export function LeaderboardTabs({
+  sort,
+  onChange,
+}: {
+  sort: LeaderboardSort;
+  onChange: (sort: LeaderboardSort) => void;
+}) {
+  return (
+    <fieldset aria-label="Sort plugins" className="flex min-w-0 gap-1">
+      {TABS.map((tab) => (
+        <button
+          key={tab.id}
+          type="button"
+          aria-pressed={sort === tab.id}
+          onClick={() => onChange(tab.id)}
+          className={cn(
+            "inline-flex h-9 items-center rounded-full px-4 text-sm font-medium transition-colors",
+            sort === tab.id
+              ? "bg-secondary text-foreground"
+              : "text-muted-foreground hover:text-foreground",
+          )}
+        >
+          {tab.label}
+        </button>
+      ))}
+    </fieldset>
+  );
+}
+
 export function PluginLeaderboard({
   items,
   now,
-  initialSort = "trending",
+  sort,
   groupByAuthor = false,
   maxItems = Number.POSITIVE_INFINITY,
   chunkSize = LEADERBOARD_CHUNK,
@@ -245,7 +272,7 @@ export function PluginLeaderboard({
    * prerendering stays deterministic; it refreshes when the cache does.
    */
   now: number;
-  initialSort?: LeaderboardSort;
+  sort: LeaderboardSort;
   groupByAuthor?: boolean;
   maxItems?: number;
   chunkSize?: number;
@@ -257,8 +284,10 @@ export function PluginLeaderboard({
   /** Called from the Retry button shown when `more` is "failed". */
   onRetry?: () => void;
 }) {
-  const [sort, setSort] = useState<LeaderboardSort>(initialSort);
-  const [visible, setVisible] = useState(chunkSize);
+  // How many rows are showing, and for which tab: a new tab starts again
+  // from the first chunk.
+  const [shown, setShown] = useState({ sort, count: chunkSize });
+  const visible = shown.sort === sort ? shown.count : chunkSize;
 
   const rows = useMemo(() => {
     const built = buildRows(items, sort, groupByAuthor, now, searchQuery);
@@ -281,7 +310,10 @@ export function PluginLeaderboard({
       (entries) => {
         if (!entries.some((e) => e.isIntersecting)) return;
         if (hasMore) {
-          setVisible((v) => Math.min(v + chunkSize, rows.length));
+          setShown({
+            sort,
+            count: Math.min(visible + chunkSize, rows.length),
+          });
         } else {
           onLoadMore?.();
         }
@@ -291,34 +323,11 @@ export function PluginLeaderboard({
 
     observer.observe(node);
     return () => observer.disconnect();
-  }, [hasMore, canLoadMore, rows.length, chunkSize, onLoadMore]);
-
-  const onTabChange = (next: LeaderboardSort) => {
-    setSort(next);
-    setVisible(chunkSize);
-  };
+  }, [hasMore, canLoadMore, rows.length, chunkSize, onLoadMore, sort, visible]);
 
   return (
     <div>
-      <div className="mb-4 flex items-center gap-5 border-b border-border">
-        {TABS.map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => onTabChange(tab.id)}
-            className={cn(
-              "-mb-px border-b py-2 text-sm transition-colors",
-              sort === tab.id
-                ? "border-foreground text-foreground"
-                : "border-transparent text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
-
-      <div>
+      <div className="grid grid-cols-1 gap-x-12 gap-y-0.5 lg:grid-cols-2">
         {visibleRows.map((row) => {
           if (row.kind === "more") {
             return (
@@ -344,13 +353,13 @@ export function PluginLeaderboard({
             />
           );
         })}
-
-        {visibleRows.length === 0 ? (
-          <div className="py-10 text-center text-sm text-muted-foreground">
-            No plugins to show yet.
-          </div>
-        ) : null}
       </div>
+
+      {visibleRows.length === 0 ? (
+        <div className="py-10 text-center text-sm text-muted-foreground">
+          No plugins to show yet.
+        </div>
+      ) : null}
 
       {hasMore || canLoadMore ? (
         <div ref={sentinelRef} className="h-10" aria-hidden />

@@ -62,7 +62,7 @@ export function MobileMenu() {
 
   return (
     <>
-      <div className="md:hidden mr-4">
+      <div className="md:hidden">
         {user ? (
           <Avatar
             className="size-6 rounded-none cursor-pointer"
@@ -141,10 +141,10 @@ export function MobileMenu() {
                 ) : (
                   <Link href="/login" onClick={() => setIsOpen(false)}>
                     <Button
-                      variant="default"
+                      variant="outline"
                       className="h-9 w-full rounded-full"
                     >
-                      Sign In
+                      Sign in
                     </Button>
                   </Link>
                 )}

@@ -2,8 +2,12 @@ export function PluginIconFallback({ size = 36 }: { size?: number }) {
   const iconSize = Math.round(size * 0.44);
   return (
     <div
-      className="flex items-center justify-center rounded-[4px] border border-border bg-muted/50"
-      style={{ width: size, height: size }}
+      className="flex shrink-0 items-center justify-center border border-border bg-card"
+      style={{
+        width: size,
+        height: size,
+        borderRadius: Math.round(size * 0.28),
+      }}
     >
       <svg
         width={iconSize}

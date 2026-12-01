@@ -159,8 +159,8 @@ export function UserMenu() {
         </div>
       ) : (
         <Link href={`/login?next=${pathname}`}>
-          <Button variant="default" className="h-8 rounded-full">
-            Sign In
+          <Button variant="ghost" className="h-8 rounded-full px-3.5">
+            Sign in
           </Button>
         </Link>
       )}
