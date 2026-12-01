@@ -61,7 +61,7 @@ export function McpSection({
   setExpandedMcp: (slug: string | null) => void;
 }) {
   return (
-    <div className="space-y-3">
+    <div className="divide-y divide-border">
       {mcps.map((mcp) => {
         const meta = mcp.metadata as Record<string, unknown>;
         const link = meta?.link as string | undefined;
@@ -92,11 +92,12 @@ export function McpSection({
         const canExpand = Boolean(configPreview);
 
         return (
-          <div key={mcp.slug} className="rounded-lg border border-border">
-            <div className="flex items-center justify-between gap-4 p-4">
+          <div key={mcp.slug} className="py-3.5 first:pt-0">
+            <div className="flex min-h-8 items-center justify-between gap-4">
               <button
                 type="button"
-                className="flex items-center gap-2 min-w-0 text-left disabled:cursor-default"
+                className="flex min-w-0 items-center gap-2 text-left disabled:cursor-default"
+                aria-expanded={canExpand ? isExpanded : undefined}
                 onClick={() =>
                   canExpand && setExpandedMcp(isExpanded ? null : mcp.slug)
                 }
@@ -109,19 +110,16 @@ export function McpSection({
                       isExpanded && "rotate-180",
                     )}
                   />
-                ) : (
-                  <span className="size-4 shrink-0" />
-                )}
-                <span className="shrink-0 rounded-md border border-border bg-muted px-2 py-1 text-xs font-mono text-muted-foreground">
-                  MCP
+                ) : null}
+                <span className="truncate text-[15px] leading-6">
+                  {mcp.name}
                 </span>
-                <span className="truncate text-sm font-medium">{mcp.name}</span>
               </button>
-              <div className="flex items-center gap-3 shrink-0">
+              <div className="flex shrink-0 items-center gap-3">
                 {link && (
                   <Link
                     href={link}
-                    className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+                    className="flex items-center gap-1 text-[13px] text-muted-foreground transition-colors hover:text-foreground"
                     target="_blank"
                   >
                     <span>Source</span>
@@ -140,12 +138,12 @@ export function McpSection({
             </div>
 
             {isExpanded && configPreview && (
-              <div className="px-4 pb-4">
-                <p className="mb-2 text-[11px] uppercase tracking-wide text-muted-foreground/80">
+              <div className="mt-3">
+                <p className="mb-2 text-[13px] leading-5 text-muted-foreground">
                   This config will be passed to Grok Build on install. Inspect
                   `command`, `args`, and `env` before continuing.
                 </p>
-                <div className="max-h-96 overflow-y-auto rounded-lg border border-border bg-editor p-4 font-mono text-xs leading-6 text-muted-foreground">
+                <div className="max-h-96 overflow-y-auto rounded-xl border border-border bg-editor p-4 font-mono text-xs leading-6 text-muted-foreground">
                   <code className="block whitespace-pre-wrap">
                     {configPreview}
                   </code>

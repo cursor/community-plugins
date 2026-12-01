@@ -41,11 +41,7 @@ export function AddToCursorOrCopy({
   }
 
   return (
-    <a
-      href={deepLink}
-      className="shrink-0 rounded-md border border-border px-2 py-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
-      onClick={onInstall}
-    >
+    <a href={deepLink} className="row-action" onClick={onInstall}>
       Add to Grok Build
     </a>
   );

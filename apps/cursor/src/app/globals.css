@@ -246,6 +246,27 @@
     color: var(--text-secondary);
   }
 
+  /* A hairline between the parts of a page, with a short mark at its start. */
+  .marked-rule {
+    position: relative;
+    border-top: 1px solid var(--border);
+  }
+
+  .marked-rule::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: 1.5rem;
+    height: 1px;
+    background: var(--text-primary);
+  }
+
+  /* The small action at the end of a row: "Add to Grok Build", "Copy". */
+  .row-action {
+    @apply inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-input px-3.5 text-[13px] font-medium text-foreground transition-colors hover:bg-accent;
+  }
+
   .marketing-page-title {
     font-size: clamp(2rem, 2vw + 1.25rem, 3.25rem);
     line-height: 1.02;

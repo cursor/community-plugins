@@ -135,7 +135,7 @@ export function PluginOwnerMenu({ plugin }: Props) {
           <Button
             variant="outline"
             size="icon"
-            className="size-8 shrink-0"
+            className="shrink-0"
             disabled={busy}
             aria-label="Plugin options"
           >

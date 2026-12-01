@@ -56,7 +56,6 @@ export function VerifyControls({ plugin }: Props) {
     return (
       <Button
         variant="outline"
-        size="sm"
         disabled={busy}
         onClick={() => setVerified({ pluginId: plugin.id, verified: false })}
       >
@@ -75,7 +74,6 @@ export function VerifyControls({ plugin }: Props) {
       <div className="flex items-center gap-2">
         <Button
           variant="outline"
-          size="sm"
           disabled={busy}
           onClick={() => dismiss({ pluginId: plugin.id })}
         >
@@ -87,7 +85,6 @@ export function VerifyControls({ plugin }: Props) {
           <span className="ml-1.5">Deny</span>
         </Button>
         <Button
-          size="sm"
           disabled={busy}
           onClick={() => setVerified({ pluginId: plugin.id, verified: true })}
         >
@@ -105,7 +102,6 @@ export function VerifyControls({ plugin }: Props) {
   return (
     <Button
       variant="outline"
-      size="sm"
       disabled={busy}
       onClick={() => setVerified({ pluginId: plugin.id, verified: true })}
     >

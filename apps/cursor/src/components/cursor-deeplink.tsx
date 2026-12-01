@@ -15,7 +15,7 @@ export function CursorDeepLink({ mcp_link, onInstall }: Props) {
       href={mcp_link}
       target="_blank"
       rel="noreferrer"
-      className="rounded-md border border-border px-2 py-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
+      className="row-action"
       onClick={onInstall}
     >
       Add to Grok Build
