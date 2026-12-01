@@ -8,6 +8,7 @@ type SearchFieldProps = {
   onChange: (value: string) => void;
   placeholder: string;
   onKeyDown?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
+  onFocus?: () => void;
   onClear?: () => void;
   className?: string;
   inputClassName?: string;
@@ -19,6 +20,7 @@ export function SearchField({
   onChange,
   placeholder,
   onKeyDown,
+  onFocus,
   onClear,
   className,
   inputClassName,
@@ -44,6 +46,7 @@ export function SearchField({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={onKeyDown}
+        onFocus={onFocus}
         placeholder={placeholder}
         className={cn(
           "h-full flex-1 bg-transparent px-3 text-foreground placeholder:text-text-quaternary focus:outline-none",
