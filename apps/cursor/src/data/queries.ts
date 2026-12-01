@@ -355,6 +355,14 @@ type PluginListing = Pick<
 // homepage's cache fill times out during builds. Pages are 100 rows because
 // that's the production Data API's max rows per request; with a larger page
 // size `fetchAllPages` would stop after the first page.
+//
+// That makes the list over a hundred pages. Read one after another they took
+// about 40 seconds, and a visitor waited that long for the homepage whenever
+// a plugin had just been published and the saved copy thrown away. Eight at
+// a time takes about 7 seconds. Sixteen takes about 5, for twice the
+// requests in flight when several copies are rebuilt at once.
+const PLUGIN_LISTING_PAGES_AT_A_TIME = 8;
+
 export async function getPluginListing(): Promise<{
   data: PluginListing[] | null;
   error: unknown;
@@ -365,19 +373,23 @@ export async function getPluginListing(): Promise<{
 
   const supabase = await createClient();
 
-  return fetchAllPages<PluginListing>(async (from, to) => {
-    const { data, error } = await supabase
-      .from("plugins")
-      .select(
-        "id, name, slug, description, logo, author_name, author_url, verified, install_count, star_count, created_at, updated_at, permanently_blocked, flag_severity, scan_status, marketplace_plugin_id",
-      )
-      .eq("active", true)
-      .not("unavailable_in", "cs", "{cursor}")
-      .order("created_at", { ascending: false })
-      .order("id")
-      .range(from, to);
-    return { data: data as PluginListing[] | null, error };
-  }, 100);
+  return fetchAllPages<PluginListing>(
+    async (from, to) => {
+      const { data, error } = await supabase
+        .from("plugins")
+        .select(
+          "id, name, slug, description, logo, author_name, author_url, verified, install_count, star_count, created_at, updated_at, permanently_blocked, flag_severity, scan_status, marketplace_plugin_id",
+        )
+        .eq("active", true)
+        .not("unavailable_in", "cs", "{cursor}")
+        .order("created_at", { ascending: false })
+        .order("id")
+        .range(from, to);
+      return { data: data as PluginListing[] | null, error };
+    },
+    100,
+    { concurrency: PLUGIN_LISTING_PAGES_AT_A_TIME },
+  );
 }
 
 // Slugs of every `rule` component on an active plugin. Legacy rule URLs
