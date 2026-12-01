@@ -33,7 +33,7 @@ function JoinCTAContent() {
 
   return (
     <div className="border-t border-border">
-      <div className="mx-auto max-w-[1300px] px-4 py-20 md:px-6">
+      <div className="mx-auto max-w-[1200px] px-6 py-20 sm:px-8">
         <div className="flex flex-col items-center text-center">
           <h2 className="marketing-page-title mb-4">Join the community</h2>
           <p className="marketing-copy mb-8 max-w-md">

@@ -97,10 +97,10 @@
     --tracking-base: 0.005em;
     --tracking-lg: -0.02em;
 
-    --sidebar: #f3f3f3;
-    --chrome: #f7f7f7;
-    --editor: #fcfcfc;
-    --base: #141414;
+    --sidebar: #f3f3f1;
+    --chrome: #f8f8f6;
+    --editor: #fdfdfc;
+    --base: #0a0a0a;
     --accent-base: #3c7cab;
     --brand: #f54e00;
     --focus: #3c7cab;
@@ -112,8 +112,10 @@
     --shadow-secondary: rgba(0, 0, 0, 0.072);
     --shadow-tertiary: rgba(0, 0, 0, 0.036);
 
-    --text-primary: color-mix(in oklab, var(--base) 94%, transparent);
-    --text-secondary: color-mix(in oklab, var(--base) 70%, transparent);
+    --text-primary: var(--base);
+    /* grok.com's cool grey for secondary text, a shade darker so small
+       text keeps a 4.5:1 contrast on the page background. */
+    --text-secondary: #6b6f76;
     --text-tertiary: color-mix(in oklab, var(--base) 48%, transparent);
     --text-quaternary: color-mix(in oklab, var(--base) 32%, transparent);
     --text-inverted: var(--editor);
@@ -164,10 +166,11 @@
   .dark {
     color-scheme: dark;
 
-    --sidebar: #14120b;
-    --chrome: #14120b;
-    --editor: #1b1913;
-    --base: #edecec;
+    --sidebar: #131211;
+    --chrome: #131211;
+    --editor: #181716;
+    --base: #fcfcfc;
+    --text-secondary: #9e9e9e;
     --accent-base: #5da1e5;
     --brand: #f54e00;
     --focus: #5da1e5;
@@ -210,7 +213,7 @@
 
   *::selection {
     color: var(--text-primary);
-    background-color: color-mix(in srgb, var(--brand) 24%, transparent);
+    background-color: color-mix(in srgb, var(--base) 14%, transparent);
   }
 }
 
@@ -225,14 +228,22 @@
 
 @layer components {
   .page-shell {
-    @apply mx-auto w-full max-w-[1300px] px-4 md:px-6;
+    @apply mx-auto w-full max-w-[1200px] px-6 sm:px-8;
   }
 
   .marketing-hero-title {
-    font-size: clamp(2.625rem, 4vw + 1.25rem, 4.5rem);
-    line-height: 0.98;
-    letter-spacing: -0.04em;
+    font-size: clamp(2.5rem, 3.4vw + 1rem, 4.25rem);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
     font-weight: 500;
+  }
+
+  /* The small line above a page title: a pointer elsewhere, or the way back. */
+  .page-eyebrow {
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    letter-spacing: 0;
+    color: var(--text-secondary);
   }
 
   .marketing-page-title {

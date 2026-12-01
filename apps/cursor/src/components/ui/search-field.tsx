@@ -12,7 +12,6 @@ type SearchFieldProps = {
   onClear?: () => void;
   className?: string;
   inputClassName?: string;
-  size?: "default" | "hero";
 };
 
 export function SearchField({
@@ -24,24 +23,15 @@ export function SearchField({
   onClear,
   className,
   inputClassName,
-  size = "default",
 }: SearchFieldProps) {
-  const isHero = size === "hero";
-
   return (
     <div
       className={cn(
-        "flex w-full items-center overflow-hidden rounded-full border border-border bg-card text-foreground",
-        isHero ? "h-[58px] px-5" : "h-11 px-4",
+        "flex h-11 w-full items-center overflow-hidden rounded-full border border-border bg-card px-4 text-foreground",
         className,
       )}
     >
-      <Search
-        className={cn(
-          "pointer-events-none shrink-0 text-text-quaternary",
-          isHero ? "size-4" : "size-3.5",
-        )}
-      />
+      <Search className="pointer-events-none size-3.5 shrink-0 text-text-quaternary" />
       <input
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -49,10 +39,7 @@ export function SearchField({
         onFocus={onFocus}
         placeholder={placeholder}
         className={cn(
-          "h-full flex-1 bg-transparent px-3 text-foreground placeholder:text-text-quaternary focus:outline-none",
-          isHero
-            ? "text-[15px] tracking-[0.005em]"
-            : "text-sm tracking-[0.005em]",
+          "h-full min-w-0 flex-1 bg-transparent px-3 text-sm tracking-[0.005em] text-foreground placeholder:text-text-quaternary focus:outline-none",
           inputClassName,
         )}
       />

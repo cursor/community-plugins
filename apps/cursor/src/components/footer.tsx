@@ -7,48 +7,72 @@ import { useEffect, useState } from "react";
 
 const columns = [
   {
-    title: "Explore",
+    title: "Directory",
     links: [
       { href: "/", label: "Plugins" },
-      { href: "/plugins/new", label: "Submit a Plugin" },
-    ],
-  },
-  {
-    title: "Community",
-    links: [
+      { href: "/plugins/new", label: "Submit a plugin" },
       { href: "/members", label: "Members" },
       { href: "/members/companies", label: "Companies" },
     ],
   },
   {
-    title: "Resources",
+    title: "Grok Build",
     links: [
       {
-        href: "https://cursor.com/learn?utm_source=cursor-directory&utm_medium=referral&utm_campaign=footer",
-        label: "Learn Grok Build",
+        href: "https://grok.com/product/build",
+        label: "Overview",
         external: true,
       },
       {
-        href: "https://cursor.com/changelog",
-        label: "Changelog",
+        href: "https://grok.com/product/download#build",
+        label: "Download",
         external: true,
       },
       {
-        href: "https://docs.cursor.com",
+        href: "https://docs.grok.com/build",
         label: "Documentation",
         external: true,
       },
       {
-        href: "https://cursor.com/blog",
-        label: "Blog",
+        href: "https://docs.grok.com/build/agents-window/learn?utm_source=cursor-directory&utm_medium=referral&utm_campaign=footer",
+        label: "Learn",
+        external: true,
+      },
+      {
+        href: "https://grok.com/product/build/changelog",
+        label: "Changelog",
         external: true,
       },
     ],
   },
   {
-    title: "Contribute",
+    title: "Marketplace",
     links: [
-      { href: "/plugins/new", label: "Submit a Plugin" },
+      {
+        href: "https://grok.com/marketplace/plugins",
+        label: "Official plugins",
+        external: true,
+      },
+      {
+        href: "https://grok.com/marketplace",
+        label: "Bots",
+        external: true,
+      },
+      {
+        href: "https://grok-bot.directory",
+        label: "Grok Bot Directory",
+        external: true,
+      },
+    ],
+  },
+  {
+    title: "Community",
+    links: [
+      {
+        href: "https://grok.com/news",
+        label: "News",
+        external: true,
+      },
       {
         href: "https://github.com/cursor/community-plugins",
         label: "GitHub",
@@ -122,14 +146,14 @@ function ThemeToggle() {
 export function Footer() {
   return (
     <footer className="border-t border-border">
-      <div className="mx-auto max-w-[1300px] px-4 py-16 md:px-6">
-        <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
+      <div className="mx-auto max-w-[1200px] px-6 py-14 sm:px-8">
+        <div className="grid grid-cols-2 gap-x-8 gap-y-10 md:grid-cols-4">
           {columns.map((column) => (
             <div key={column.title}>
-              <h3 className="mb-4 text-sm font-medium text-foreground">
+              <h3 className="mb-3 text-[13.5px] font-medium text-foreground">
                 {column.title}
               </h3>
-              <ul className="space-y-3">
+              <ul className="space-y-2">
                 {column.links.map((link) => (
                   <li key={link.label}>
                     {"external" in link && link.external ? (
@@ -137,14 +161,14 @@ export function Footer() {
                         href={link.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                        className="text-[13.5px] text-muted-foreground transition-colors hover:text-foreground"
                       >
                         {link.label}
                       </a>
                     ) : (
                       <Link
                         href={link.href}
-                        className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                        className="text-[13.5px] text-muted-foreground transition-colors hover:text-foreground"
                       >
                         {link.label}
                       </Link>
@@ -156,7 +180,7 @@ export function Footer() {
           ))}
         </div>
 
-        <div className="mt-16 flex flex-col items-center justify-between gap-6 border-t border-border pt-8 md:flex-row">
+        <div className="mt-14 flex flex-col items-center justify-between gap-6 border-t border-border pt-8 md:flex-row">
           <div className="flex items-center">
             <img
               src="/logo-lockup.svg"

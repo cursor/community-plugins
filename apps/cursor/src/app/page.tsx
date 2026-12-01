@@ -50,6 +50,7 @@ export default async function Page() {
             snapshot.generatedAt,
             LEADERBOARD_CHUNK,
           )}
+          totalPlugins={snapshot.items.length}
           totalUsers={totalUsers?.count ?? 0}
           generatedAt={snapshot.generatedAt}
         />

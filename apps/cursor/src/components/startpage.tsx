@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useQueryState } from "nuqs";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  LeaderboardTabs,
   type MoreRows,
   PluginLeaderboard,
 } from "@/components/plugins/plugin-leaderboard";
@@ -12,6 +13,7 @@ import {
   LEADERBOARD_CHUNK,
   type LeaderboardItem,
   type LeaderboardSnapshot,
+  type LeaderboardSort,
 } from "@/lib/plugins/leaderboard";
 import { GlobalSearchInput } from "./global-search-input";
 import { HeroTitle } from "./hero-title";
@@ -70,16 +72,20 @@ function moreRows(fullList: FullList): MoreRows {
 
 export function Startpage({
   initialItems,
+  totalPlugins,
   totalUsers,
   generatedAt,
 }: {
   /** The first rows of every tab; the rest is fetched when it's needed. */
   initialItems: LeaderboardItem[];
+  /** How many plugins the full list has. */
+  totalPlugins: number;
   totalUsers: number;
   /** When `initialItems` was built: the reference time for ranking it. */
   generatedAt: number;
 }) {
   const [search] = useQueryState("q", { defaultValue: "" });
+  const [sort, setSort] = useState<LeaderboardSort>("trending");
   const [fullList, setFullList] = useState<FullList>({ status: "idle" });
   // Set as soon as someone shows they are about to search, so the search
   // index is built when the list arrives rather than on the first keystroke
@@ -134,71 +140,66 @@ export function Startpage({
   );
 
   return (
-    <div className="page-shell pb-24 pt-28 md:pt-36">
-      <div className="relative mx-auto flex w-full flex-col gap-6">
-        <div>
-          <HeroTitle totalUsers={totalUsers} />
+    <div className="page-shell pb-24 pt-28 md:pt-32">
+      <HeroTitle totalUsers={totalUsers} totalPlugins={totalPlugins} />
 
-          <div className="mx-auto mb-20 w-full max-w-[720px]">
-            <GlobalSearchInput onFocus={prepareSearch} />
-          </div>
-
-          {!isSearching ? (
-            <div className="mx-auto mb-14 w-full max-w-[880px]">
-              <PluginLeaderboard
-                items={snapshot?.items ?? initialItems}
-                now={snapshot?.generatedAt ?? generatedAt}
-                // Until the full list is here, only the first rows of each
-                // tab are known, so nothing past them can be ranked.
-                maxItems={snapshot ? undefined : LEADERBOARD_CHUNK}
-                more={moreRows(fullList)}
-                onLoadMore={loadFullList}
-                onRetry={retryFullList}
-              />
-            </div>
-          ) : results && results.length > 0 && snapshot ? (
-            <div className="mx-auto mb-14 w-full max-w-[880px]">
-              <PluginLeaderboard
-                items={results}
-                now={snapshot.generatedAt}
-                searchQuery={query}
-              />
-            </div>
-          ) : results ? (
-            <div className="mt-16 flex flex-col items-center">
-              <p className="text-sm text-muted-foreground">
-                No plugins found for &quot;{search}&quot;
-              </p>
-              <Link
-                href="/plugins/new"
-                className="mt-2 border-b border-dashed border-input text-sm text-muted-foreground hover:text-foreground"
-              >
-                Submit a plugin
-              </Link>
-            </div>
-          ) : fullList.status === "failed" ? (
-            <div className="mt-16 flex flex-col items-center">
-              <p className="text-sm text-muted-foreground">
-                Search couldn&rsquo;t load the plugin list.
-              </p>
-              <button
-                type="button"
-                onClick={retryFullList}
-                className="mt-2 border-b border-dashed border-input text-sm text-muted-foreground hover:text-foreground"
-              >
-                Try again
-              </button>
-            </div>
-          ) : (
-            <p
-              className="mt-16 text-center text-sm text-muted-foreground"
-              aria-live="polite"
-            >
-              Searching…
-            </p>
-          )}
-        </div>
+      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <LeaderboardTabs sort={sort} onChange={setSort} />
+        <GlobalSearchInput onFocus={prepareSearch} />
       </div>
+
+      {!isSearching ? (
+        <PluginLeaderboard
+          items={snapshot?.items ?? initialItems}
+          now={snapshot?.generatedAt ?? generatedAt}
+          sort={sort}
+          // Until the full list is here, only the first rows of each tab
+          // are known, so nothing past them can be ranked.
+          maxItems={snapshot ? undefined : LEADERBOARD_CHUNK}
+          more={moreRows(fullList)}
+          onLoadMore={loadFullList}
+          onRetry={retryFullList}
+        />
+      ) : results && results.length > 0 && snapshot ? (
+        <PluginLeaderboard
+          items={results}
+          now={snapshot.generatedAt}
+          sort={sort}
+          searchQuery={query}
+        />
+      ) : results ? (
+        <div className="flex flex-col items-center py-16">
+          <p className="text-sm text-muted-foreground">
+            No plugins found for &quot;{search}&quot;
+          </p>
+          <Link
+            href="/plugins/new"
+            className="mt-2 border-b border-dashed border-input text-sm text-muted-foreground hover:text-foreground"
+          >
+            Submit a plugin
+          </Link>
+        </div>
+      ) : fullList.status === "failed" ? (
+        <div className="flex flex-col items-center py-16">
+          <p className="text-sm text-muted-foreground">
+            Search couldn&rsquo;t load the plugin list.
+          </p>
+          <button
+            type="button"
+            onClick={retryFullList}
+            className="mt-2 border-b border-dashed border-input text-sm text-muted-foreground hover:text-foreground"
+          >
+            Try again
+          </button>
+        </div>
+      ) : (
+        <p
+          className="py-16 text-center text-sm text-muted-foreground"
+          aria-live="polite"
+        >
+          Searching…
+        </p>
+      )}
     </div>
   );
 }
