@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle, Check, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useAction } from "next-safe-action/hooks";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -22,6 +22,11 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  isStalePageError,
+  reloadForNewSite,
+  STALE_PAGE_MESSAGE,
+} from "@/lib/stale-page";
 import UploadLogo from "../upload-logo";
 import {
   type ComponentDraft,
@@ -29,6 +34,11 @@ import {
   draftToComponentInput,
   newComponentDraft,
 } from "./component-draft-editor";
+import {
+  type PluginFormDraft,
+  savePluginFormDraft,
+  takePluginFormDraft,
+} from "./plugin-form-draft";
 
 type ParsedComponent = {
   type: string;
@@ -93,10 +103,54 @@ export function PluginForm() {
     newComponentDraft(),
   ]);
 
+  // Set after a reload that brought back what was entered: the step that
+  // had failed on the old page.
+  const [recovered, setRecovered] = useState<
+    PluginFormDraft["failedStep"] | null
+  >(null);
+
   const form = useForm<z.infer<typeof autoFormSchema>>({
     resolver: zodResolver(autoFormSchema),
     defaultValues: { url: "" },
   });
+
+  // The site was updated while this page was open, so nothing can be posted
+  // from it any more. Keeps what was entered and loads the new page, which
+  // takes it back (the effect below). Returns what to say when the page
+  // could not be reloaded for the person, and null when it is reloading.
+  const leaveStalePage = (
+    failedStep: PluginFormDraft["failedStep"],
+  ): string | null => {
+    const kept = savePluginFormDraft({
+      failedStep,
+      mode,
+      url: form.getValues("url"),
+      scanned: parsed && {
+        name: parsed.name,
+        description: parsed.description,
+        logo: parsed.logo,
+        homepage: parsed.homepage,
+        repository: parsed.repository,
+        keywords: parsed.keywords,
+        author_name: parsed.author_name,
+      },
+      editedName,
+      editedDescription,
+      editedComponents,
+      autoLogo,
+      manualName,
+      manualDescription,
+      manualLogo,
+      manualRepository,
+      manualHomepage,
+      manualKeywords,
+      manualComponents,
+    });
+    if (kept && reloadForNewSite()) return null;
+    return kept
+      ? `${STALE_PAGE_MESSAGE} What you entered will still be here.`
+      : `${STALE_PAGE_MESSAGE} What you entered will be lost, so copy anything you need first.`;
+  };
 
   const { execute: executeParse, isExecuting: isParsing } = useAction(
     parseGitHubPluginAction,
@@ -120,6 +174,11 @@ export function PluginForm() {
         }
       },
       onError: ({ error }) => {
+        if (isStalePageError(error.thrownError)) {
+          const message = leaveStalePage("scan");
+          if (message) setParseError(message);
+          return;
+        }
         setParseError(error.serverError ?? "Failed to parse repository");
         setParsed(null);
       },
@@ -136,6 +195,11 @@ export function PluginForm() {
         router.push(data?.slug ? `/plugins/${data.slug}` : "/");
       },
       onError: ({ error }) => {
+        if (isStalePageError(error.thrownError)) {
+          const message = leaveStalePage("publish");
+          if (message) setPublishError(message);
+          return;
+        }
         setPublishError(
           error.serverError ?? "Failed to publish plugin. Please try again.",
         );
@@ -143,7 +207,41 @@ export function PluginForm() {
     },
   );
 
+  // After a reload for an updated site: take back what was entered. Once,
+  // when the form first shows: a draft saved later is for the next page.
+  const lookedForDraft = useRef(false);
+  useEffect(() => {
+    if (lookedForDraft.current) return;
+    lookedForDraft.current = true;
+
+    const draft = takePluginFormDraft();
+    if (!draft) return;
+
+    setMode(draft.mode);
+    form.reset({ url: draft.url });
+    setParsed(draft.scanned ? { ...draft.scanned, components: [] } : null);
+    setEditedName(draft.editedName);
+    setEditedDescription(draft.editedDescription);
+    setEditedComponents(draft.editedComponents);
+    setAutoLogo(draft.autoLogo);
+    setManualName(draft.manualName);
+    setManualDescription(draft.manualDescription);
+    setManualLogo(draft.manualLogo);
+    setManualRepository(draft.manualRepository);
+    setManualHomepage(draft.manualHomepage);
+    setManualKeywords(draft.manualKeywords);
+    setManualComponents(draft.manualComponents);
+    setRecovered(draft.failedStep);
+
+    // A scan only reads the repository, so it is simply run again.
+    // Publishing is left to the person.
+    if (draft.failedStep === "scan" && draft.url) {
+      executeParse({ url: draft.url });
+    }
+  }, [form, executeParse]);
+
   const onParse = (values: z.infer<typeof autoFormSchema>) => {
+    setRecovered(null);
     setParseError(null);
     setPublishError(null);
     setParsed(null);
@@ -152,6 +250,7 @@ export function PluginForm() {
 
   const onPublishAuto = () => {
     if (!parsed) return;
+    setRecovered(null);
     setPublishError(null);
 
     const components = publishableComponents(editedComponents);
@@ -172,6 +271,7 @@ export function PluginForm() {
   };
 
   const onPublishManual = () => {
+    setRecovered(null);
     setPublishError(null);
 
     const components = publishableComponents(manualComponents);
@@ -207,6 +307,19 @@ export function PluginForm() {
 
   return (
     <div className="space-y-6">
+      {recovered && (
+        <div
+          role="status"
+          className="rounded-xl border border-border bg-muted/40 px-4 py-3 text-sm text-muted-foreground"
+        >
+          The site was updated while this page was open, so the page was
+          reloaded. What you entered is still here.
+          {recovered === "publish"
+            ? " Publish again when you are ready."
+            : null}
+        </div>
+      )}
+
       <Tabs
         value={mode}
         onValueChange={(v) => {
