@@ -43,6 +43,66 @@ function formatRelativeDate(iso: string, now: number): string {
   return `${years}y ago`;
 }
 
+/** What the figure at the end of a row is. */
+type RowFigure = "installs30d" | "installs" | "added";
+
+const FIGURE_HEADING: Record<RowFigure, string> = {
+  installs30d: "Installs in the last 30 days",
+  installs: "All-time installs",
+  added: "Added",
+};
+
+/**
+ * Each tab shows the figure it ranks by, so Trending shows installs in the
+ * last 30 days. Two cases keep all-time installs there instead:
+ *
+ * - Search results. Someone looking for a plugin wants to know how widely it
+ *   is used, and a plugin with thousands of installs but none this month
+ *   would read "0".
+ * - No row has a 30-day count, because the query behind them failed. Then
+ *   Trending ranks by an estimate from all-time installs, and every row
+ *   would read "0".
+ */
+function rowFigureFor(
+  sort: LeaderboardSort,
+  {
+    searching,
+    has30DayCounts,
+  }: { searching: boolean; has30DayCounts: boolean },
+): RowFigure {
+  switch (sort) {
+    case "trending":
+      return !searching && has30DayCounts ? "installs30d" : "installs";
+    case "installs":
+      return "installs";
+    case "recent":
+      return "added";
+    default: {
+      const unhandled: never = sort;
+      return unhandled;
+    }
+  }
+}
+
+function figureText(
+  item: LeaderboardItem,
+  figure: RowFigure,
+  now: number,
+): string {
+  switch (figure) {
+    case "installs30d":
+      return formatCount(item.installs30d ?? 0);
+    case "installs":
+      return formatCount(item.installCount);
+    case "added":
+      return formatRelativeDate(item.createdAt, now);
+    default: {
+      const unhandled: never = figure;
+      return unhandled;
+    }
+  }
+}
+
 type Row =
   | { kind: "item"; rank: number; item: LeaderboardItem }
   | {
@@ -294,6 +354,15 @@ export function PluginLeaderboard({
     return built.slice(0, maxItems);
   }, [items, sort, groupByAuthor, maxItems, now, searchQuery]);
 
+  const has30DayCounts = useMemo(
+    () => items.some((item) => (item.installs30d ?? 0) > 0),
+    [items],
+  );
+  const figure = rowFigureFor(sort, {
+    searching: searchQuery.trim() !== "",
+    has30DayCounts,
+  });
+
   const visibleRows = rows.slice(0, visible);
   const hasMore = visible < rows.length;
   // Every given row is showing and the rest of the list hasn't been asked for.
@@ -327,6 +396,16 @@ export function PluginLeaderboard({
 
   return (
     <div>
+      {visibleRows.length > 0 ? (
+        // One heading over each column of rows, at the figures' edge.
+        <div className="mb-1.5 grid grid-cols-1 gap-x-12 text-right text-xs text-text-tertiary lg:grid-cols-2">
+          <span className="hidden lg:block" aria-hidden="true">
+            {FIGURE_HEADING[figure]}
+          </span>
+          <span>{FIGURE_HEADING[figure]}</span>
+        </div>
+      ) : null}
+
       <div className="grid grid-cols-1 gap-x-12 gap-y-0.5 lg:grid-cols-2">
         {visibleRows.map((row) => {
           if (row.kind === "more") {
@@ -340,16 +419,12 @@ export function PluginLeaderboard({
               />
             );
           }
-          const display =
-            sort === "recent"
-              ? formatRelativeDate(row.item.createdAt, now)
-              : formatCount(row.item.installCount);
           return (
             <ItemRow
               key={row.item.slug}
               rank={row.rank}
               item={row.item}
-              display={display}
+              display={figureText(row.item, figure, now)}
             />
           );
         })}
