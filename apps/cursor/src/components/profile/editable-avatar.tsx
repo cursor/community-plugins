@@ -5,6 +5,7 @@ import { type ChangeEvent, useRef, useState } from "react";
 import { toast } from "sonner";
 import { setProfileImageAction } from "@/actions/set-profile-image";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { sharpXPhoto } from "@/lib/x-photo";
 import { uploadImage } from "@/utils/upload-image";
 
 export function EditableAvatar({
@@ -73,7 +74,8 @@ export function EditableAvatar({
 
   const avatar = (
     <Avatar className="size-20 border border-border bg-card md:size-24">
-      <AvatarImage src={image} className="object-cover" />
+      {/* Shown at up to 96px, twice that on a dense screen. */}
+      <AvatarImage src={image && sharpXPhoto(image)} className="object-cover" />
       <AvatarFallback className="bg-muted text-lg font-medium text-foreground">
         {name?.charAt(0)}
       </AvatarFallback>

@@ -1,6 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { getUserProfile } from "@/data/queries";
 import { loadOgImage, OG, OGLayout, ogResponse, renderOGBytes } from "@/lib/og";
+import { sharpXPhoto } from "@/lib/x-photo";
 
 export const alt = "User Profile";
 export const size = { width: OG.width, height: OG.height };
@@ -30,7 +31,8 @@ async function renderImage(slug: string) {
     );
   }
 
-  const avatarUrl = await loadOgImage(data.image);
+  // Drawn at 140px.
+  const avatarUrl = await loadOgImage(data.image && sharpXPhoto(data.image));
 
   return renderOGBytes(
     <OGLayout>
