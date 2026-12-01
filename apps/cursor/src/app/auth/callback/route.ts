@@ -4,6 +4,7 @@ import {
   signInErrorFrom,
   signInErrorFromExchange,
 } from "@/lib/sign-in-errors";
+import { parseSignInMethod, rememberSignIn } from "@/lib/sign-in-methods";
 import { createClient } from "@/utils/supabase/server";
 
 // `next` comes from the query string and is appended to a base URL, so values
@@ -34,6 +35,8 @@ export async function GET(request: Request) {
   const code = searchParams.get("code");
   const next = safeNextPath(searchParams.get("next"), origin);
   const site = siteOrigin(request, origin);
+  // Which button started this sign-in (set by SignInButtons).
+  const via = parseSignInMethod(searchParams.get("via"));
 
   let failure: SignInError;
 
@@ -42,7 +45,9 @@ export async function GET(request: Request) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
 
     if (!error) {
-      return NextResponse.redirect(`${site}${next}`);
+      const response = NextResponse.redirect(`${site}${next}`);
+      // The sign-in panel marks this way "Last used" from now on.
+      return via ? rememberSignIn(response, via) : response;
     }
 
     failure = signInErrorFromExchange(error);
@@ -64,8 +69,8 @@ export async function GET(request: Request) {
     });
   }
 
-  // Back to the sign-in page, which says what happened and offers both
-  // methods again. It keeps the page the visitor was heading for.
+  // Back to the sign-in page, which says what happened and offers every way
+  // in again. It keeps the page the visitor was heading for.
   const login = new URL("/login", site);
   login.searchParams.set("error", failure);
   if (next !== "/") login.searchParams.set("next", next);

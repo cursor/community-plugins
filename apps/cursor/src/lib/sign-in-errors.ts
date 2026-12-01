@@ -32,11 +32,11 @@ export const SIGN_IN_ERROR_MESSAGES: Record<
   unverified_email: {
     title: "That email address isn't verified",
     detail:
-      "Verify the email address on your GitHub or Google account, then sign in again.",
+      "Verify the email address on the account you sign in with, then sign in again.",
   },
   failed: {
     title: "Sign-in didn't work",
-    detail: "Please try again, or use the other sign-in method.",
+    detail: "Please try again, or sign in another way.",
   },
 };
 

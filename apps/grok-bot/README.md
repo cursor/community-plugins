@@ -217,7 +217,8 @@ a real shared bot from x.ai.
   `https://service.cursor.directory/auth/v1/callback`. A project owner turns
   on Authentication → Sign In / Providers → X / Twitter (OAuth 2.0) with its
   client id and secret; then set `GROK_BOT_X_SIGN_IN=1` on Vercel to show the
-  button. cursor.directory is unaffected (it has no X button).
+  button here. grok-build.directory always shows its X button (it has no
+  switch), so the provider has to stay on.
 - **Vercel:** a new project with root directory `apps/grok-bot`, the domain,
   the env vars in `.env.example`, and the Firewall rules listed there.
 - **Database:** apply the four migrations (`20261030120000_grok_bots.sql`,
