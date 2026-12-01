@@ -27,16 +27,16 @@ export function CopyButton({
       type="button"
       onClick={handleCopy}
       title={title}
-      className="flex shrink-0 items-center gap-1 rounded-md border border-border px-2 py-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
+      className="row-action"
     >
       {copied ? (
         <>
-          <Check className="size-3" />
+          <Check className="size-3.5" />
           Copied
         </>
       ) : (
         <>
-          <Copy className="size-3" />
+          <Copy className="size-3.5" />
           Copy
         </>
       )}

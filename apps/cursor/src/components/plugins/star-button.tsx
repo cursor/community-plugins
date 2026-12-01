@@ -66,11 +66,11 @@ export function StarButton({
     return (
       <Button
         variant="outline"
-        size="sm"
-        className="gap-1.5 rounded-full border-border bg-card"
+        size="icon"
+        aria-label="Star this plugin"
         disabled
       >
-        <Star className="size-3.5" />
+        <Star className="size-4" />
       </Button>
     );
   }
@@ -79,14 +79,13 @@ export function StarButton({
     <>
       <Button
         variant="outline"
-        size="sm"
-        className={cn(
-          "gap-1.5 rounded-full border-border bg-card",
-          starred && "text-yellow-500",
-        )}
+        size="icon"
+        aria-label={starred ? "Remove star" : "Star this plugin"}
+        aria-pressed={starred}
+        className={cn(starred && "text-yellow-500")}
         onClick={handleClick}
       >
-        <Star className={cn("size-3.5", starred && "fill-yellow-500")} />
+        <Star className={cn("size-4", starred && "fill-yellow-500")} />
       </Button>
 
       <SignInModal
