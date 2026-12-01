@@ -335,7 +335,7 @@ skip_nonce_check = false
 # If enabled, it will allow the user to successfully authenticate when the provider does not return an email address.
 email_optional = false
 
-# Sign in with X (OAuth 2.0) for Grok Bot Directory (apps/grok-bot). Put the X app's
+# Sign in with X (OAuth 2.0), the first sign-in button on both sites. Put the X app's
 # OAuth 2.0 client id and secret in supabase/.env (without them, set enabled = false).
 [auth.external.x]
 enabled = true

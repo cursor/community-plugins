@@ -22,11 +22,10 @@ function LastUsed() {
 }
 
 /**
- * Same GitHub and Google sign-in as cursor.directory (apps/cursor
- * github-signin.tsx and google-signin.tsx) through the shared Supabase
- * project, so accounts are the same members on both sites. X (`xSignIn`) is
- * extra and stays off until X is enabled on that project
- * (GROK_BOT_X_SIGN_IN=1).
+ * The same ways to sign in as grok-build.directory (apps/cursor
+ * sign-in-buttons.tsx) through the shared Supabase project, so accounts are
+ * the same members on both sites. Here X (`xSignIn`) stays off until
+ * GROK_BOT_X_SIGN_IN=1.
  */
 export function SignInButtons({
   next,

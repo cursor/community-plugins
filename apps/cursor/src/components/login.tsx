@@ -1,7 +1,6 @@
 "use client";
 
-import { GithubSignin } from "./github-signin";
-import { GoogleSignin } from "./google-signin";
+import { SignInButtons } from "./sign-in-buttons";
 
 export function Login({ redirectTo }: { redirectTo?: string }) {
   return (
@@ -12,10 +11,15 @@ export function Login({ redirectTo }: { redirectTo?: string }) {
         thousands of developers building with Grok Build.
       </p>
 
-      <div className="mt-8 flex flex-col gap-3">
-        <GithubSignin redirectTo={redirectTo} />
-        <GoogleSignin redirectTo={redirectTo} />
+      <div className="mt-8">
+        <SignInButtons redirectTo={redirectTo} />
       </div>
+
+      {/* A different way in can be a different, empty account: see
+          lib/sign-in-methods.ts. */}
+      <p className="mt-4 text-xs text-muted-foreground">
+        Already a member? Sign in the way you did before.
+      </p>
     </div>
   );
 }

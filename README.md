@@ -76,7 +76,7 @@ All content is submitted through the website — no pull requests needed for dat
 ### Submit a Plugin
 
 1. Go to [grok-build.directory/plugins/new](https://grok-build.directory/plugins/new)
-2. Sign in with GitHub or Google
+2. Sign in with X, GitHub or Google
 3. Paste a GitHub repo URL — we auto-detect components following the [Open Plugins](https://open-plugins.com) standard
 4. Click **Submit**
 
@@ -165,7 +165,10 @@ needs a redeploy. Fill in one of:
 - `user_id`: an existing account (`auth.users.id`).
 - `email`: someone who hasn't signed in yet, or any of their accounts. It only
   matches a Google or GitHub sign-in whose provider verified that address; an
-  email typed into an email/password signup never counts.
+  email typed into an email/password signup never counts, and neither does
+  one that only X vouches for. Someone added by email who signs in with X
+  becomes an admin once they have also signed in with Google or GitHub on the
+  same account.
 
 ```sql
 -- By email, works before they sign in with Google or GitHub
