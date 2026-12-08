@@ -85,9 +85,28 @@ export function kickDrainAfterResponse(): void {
 
   after(async () => {
     try {
-      await fetch(`${drainBaseUrl()}${DRAIN_PATH}`, {
-        headers: { Authorization: `Bearer ${cronSecret}` },
+      const headers: Record<string, string> = {
+        Authorization: `Bearer ${cronSecret}`,
+      };
+      // Deployment URLs (`VERCEL_URL`) sit behind Vercel Deployment Protection
+      // (SSO), which otherwise redirects the kick (302) before it reaches the
+      // route handler. The custom domain sits behind Bot Protection (429 for
+      // raw server fetches), so keeping `VERCEL_URL` with the automation
+      // bypass header is the path that reaches the handler.
+      const bypassSecret = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+      if (bypassSecret) {
+        headers["x-vercel-protection-bypass"] = bypassSecret;
+      }
+
+      const res = await fetch(`${drainBaseUrl()}${DRAIN_PATH}`, {
+        headers,
+        redirect: "manual",
       });
+      if (!res.ok) {
+        console.error(
+          `[queue] kick drain returned ${res.status} (cron will retry)`,
+        );
+      }
     } catch (err) {
       // Best-effort kick; the cron will retry. Logging keeps us honest about
       // how often the kick path fails so we can spot regressions.
