@@ -1,6 +1,10 @@
 import type { MetadataRoute } from "next";
 import { cacheLife, cacheTag } from "next/cache";
 import { getCompanies, getPluginListing } from "@/data/queries";
+import {
+  CATEGORY_BROWSE_PAGES,
+  COMPONENT_BROWSE_PAGES,
+} from "@/lib/plugins/browse";
 
 const BASE_URL = "https://grok-build.directory";
 
@@ -40,6 +44,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "daily",
       priority: 0.8,
     },
+    ...COMPONENT_BROWSE_PAGES.map((entry) => ({
+      url: `${BASE_URL}${entry.href}`,
+      lastModified: new Date(),
+      changeFrequency: "daily" as const,
+      priority: 0.9,
+    })),
+    ...CATEGORY_BROWSE_PAGES.map((entry) => ({
+      url: `${BASE_URL}${entry.href}`,
+      lastModified: new Date(),
+      changeFrequency: "daily" as const,
+      priority: 0.85,
+    })),
   ];
 
   const { data: plugins } = await getPluginListing();

@@ -52,18 +52,16 @@ const nextConfig = {
         permanent: true,
       },
       {
-        source: "/rules",
-        destination: "/",
-        permanent: true,
-      },
-      {
-        source: "/rules/:path*",
-        destination: "/plugins/:path*",
+        // Legacy per-rule URLs (/rules/<slug>) redirect to /plugins/<slug>.
+        // Using `:path+` (one or more segments) keeps `/rules` itself on the
+        // indexable Rules browse page.
+        source: "/rules/:path+",
+        destination: "/plugins/:path+",
         permanent: true,
       },
       {
         source: "/mcp",
-        destination: "/",
+        destination: "/mcp-servers",
         permanent: true,
       },
       {
