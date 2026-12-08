@@ -9,6 +9,7 @@ import { getListedBot, listRelatedBots } from "@/data/bots";
 import { categoryLabel } from "@/lib/categories";
 import { creatorPath } from "@/lib/creator-handle";
 import { formatAdds, formatRelativeDate } from "@/lib/format";
+import { botJsonLd, serializeJsonLd } from "@/lib/json-ld";
 
 export const dynamic = "force-dynamic";
 
@@ -41,6 +42,13 @@ export default async function BotPage({ params }: Props) {
 
   return (
     <div className="detail">
+      <script
+        type="application/ld+json"
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: serialized with < escaped
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(botJsonLd(bot)),
+        }}
+      />
       <Link href="/" className="back">
         ‹ Back to directory
       </Link>
@@ -77,7 +85,7 @@ export default async function BotPage({ params }: Props) {
           <span>{bot.creator.name}</span>
         )}
         {" · "}
-        <Link href={`/?category=${bot.category}`}>
+        <Link href={`/categories/${bot.category}`}>
           {categoryLabel(bot.category)}
         </Link>
         {" · "}listed {formatRelativeDate(bot.reviewedAt ?? bot.submittedAt)}
@@ -103,7 +111,7 @@ export default async function BotPage({ params }: Props) {
           <div className="section-head">
             <h2>More in {categoryLabel(bot.category)}</h2>
             <Link
-              href={`/?category=${bot.category}`}
+              href={`/categories/${bot.category}`}
               className="muted"
               style={{ fontSize: 14 }}
             >

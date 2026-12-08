@@ -9,11 +9,13 @@ import { AppRow } from "@/components/app-row";
 import { getApp, relatedApps } from "@/data/apps";
 import {
   appCategoryLabel,
+  appCategorySlug,
   appContents,
   creditedPublisher,
   primaryAppCategory,
 } from "@/lib/app-categories";
 import { formatInstalls, formatRelativeDate } from "@/lib/format";
+import { appJsonLd, serializeJsonLd } from "@/lib/json-ld";
 import { siteUrl } from "@/lib/og";
 
 export const dynamic = "force-dynamic";
@@ -78,6 +80,13 @@ export default async function AppPage({ params }: Props) {
 
   return (
     <div className="detail">
+      <script
+        type="application/ld+json"
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: serialized with < escaped
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(appJsonLd(app, category)),
+        }}
+      />
       <Link href="/?tab=apps" className="back">
         ‹ Back to apps
       </Link>
@@ -112,7 +121,7 @@ export default async function AppPage({ params }: Props) {
         )}
         {category && (
           <>
-            <Link href={`/?tab=apps&category=${category}`}>
+            <Link href={`/apps/categories/${appCategorySlug(category)}`}>
               {appCategoryLabel(category)}
             </Link>
             {" · "}
@@ -228,7 +237,7 @@ export default async function AppPage({ params }: Props) {
           <div className="section-head">
             <h2>More in {appCategoryLabel(category)}</h2>
             <Link
-              href={`/?tab=apps&category=${category}`}
+              href={`/apps/categories/${appCategorySlug(category)}`}
               className="muted"
               style={{ fontSize: 14 }}
             >

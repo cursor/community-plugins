@@ -25,6 +25,8 @@ test.describe("seo", () => {
     const xml = await res.text();
     expect(xml).toContain(`/bots/${FIXTURES.alpha.slug}</loc>`);
     expect(xml).toContain(`/bots/${FIXTURES.beta.slug}</loc>`);
+    expect(xml).toContain("/categories/sales</loc>");
+    expect(xml).toContain("/apps/categories/productivity</loc>");
     expect(xml).not.toContain(FIXTURES.pending.slug);
     expect(xml).not.toContain(FIXTURES.declined.slug);
   });
@@ -50,6 +52,29 @@ test.describe("seo", () => {
       "content",
       /Grok Bot/,
     );
+    const ld = await page
+      .locator('script[type="application/ld+json"]')
+      .first()
+      .textContent();
+    expect(JSON.parse(ld ?? "{}")["@context"]).toBe("https://schema.org");
+  });
+
+  test("category pages are indexable and list bots/apps", async ({ page }) => {
+    await page.goto("/categories/operations");
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      /\/categories\/operations$/,
+    );
+    await expect(page.getByTestId("category-bots")).toContainText(
+      FIXTURES.alpha.name,
+    );
+
+    await page.goto("/apps/categories/productivity");
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      /\/apps\/categories\/productivity$/,
+    );
+    await expect(page.getByTestId("category-apps")).toBeVisible();
   });
 
   test("the About page answers the common questions", async ({ page }) => {
