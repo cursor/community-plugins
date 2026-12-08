@@ -3,8 +3,9 @@ import { HeroBot } from "@/components/bot-art";
 import { HomeDirectory } from "@/components/home-directory";
 import { HomeIntro, IntroWord } from "@/components/home-intro";
 import { firstAppsPage } from "@/data/apps";
-import { listListedBots } from "@/data/bots";
+import { firstBotsPage } from "@/data/bots";
 import { appCategoryLabel } from "@/lib/app-categories";
+import { isCategoryId } from "@/lib/categories";
 import { OG_SIZE } from "@/lib/og";
 
 // Listings and install counts change constantly; render per request.
@@ -53,17 +54,24 @@ export async function generateMetadata({
 // Bots and Apps in the browser has nothing to wait for.
 export default async function HomePage({ searchParams }: Props) {
   const { tab, category } = await searchParams;
-  // Only a category the directory knows reaches the query, and only when
-  // the visit lands on the Apps tab (bot categories use the same parameter).
+  // Only a category the active tab knows reaches its query (both tabs use
+  // the same `category` parameter).
+  const botsCategory =
+    tab !== "apps" && category && isCategoryId(category) ? category : "";
   const appsCategory =
     tab === "apps" && category && appCategoryLabel(category) ? category : "";
-  const bots = listListedBots();
   // The first rows only; the browser fetches the rest when it's asked for.
+  const bots = firstBotsPage({ category: botsCategory || null });
   const apps = firstAppsPage({ category: appsCategory || null });
   return (
     <div className="shell start">
       <HomeIntro>
-        <HomeDirectory bots={bots} apps={apps} appsCategory={appsCategory}>
+        <HomeDirectory
+          bots={bots}
+          botsCategory={botsCategory}
+          apps={apps}
+          appsCategory={appsCategory}
+        >
           {/* Says what this site is, and where the official one is. (The
               getting started guide is under Guides in the header.) */}
           <a

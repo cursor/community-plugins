@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { DirectoryBot } from "@/data/bots";
+import type { BotListItem } from "@/data/bots";
 import { creatorPath } from "@/lib/creator-handle";
 import { AddButton } from "./add-button";
 import { RowBot } from "./bot-art";
@@ -12,7 +12,7 @@ export function BotRow({
   rank,
   metric,
 }: {
-  bot: DirectoryBot;
+  bot: BotListItem;
   rank: number;
   metric?: string;
 }) {
