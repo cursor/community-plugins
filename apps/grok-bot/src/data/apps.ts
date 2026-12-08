@@ -388,15 +388,22 @@ export type AppSubmission = {
   skills: number;
   /** What Refresh reads again; null when there's nothing to read. */
   source: AppSource["kind"] | null;
+  /**
+   * Listed on grok-build.directory (`active = true`), but Grok Bot can't add
+   * it from its current setup (`grok_bot_addable = false`), so its page here
+   * isn't listed.
+   */
+  notAddable: boolean;
 };
 
 function appStatus(p: {
   active: boolean;
   scan_status: string;
   permanently_blocked: boolean;
+  grok_bot_addable: boolean;
 }): AppStatus {
   if (p.permanently_blocked) return "declined";
-  if (p.active) return "listed";
+  if (p.active) return p.grok_bot_addable ? "listed" : "unlisted";
   if (["pending", "scanning", "flagged", "error"].includes(p.scan_status))
     return "pending";
   return "unlisted";
@@ -420,6 +427,7 @@ export async function listAppsByOwner(
     active: boolean;
     scan_status: string;
     permanently_blocked: boolean;
+    grok_bot_addable: boolean;
     unavailable_in: string[] | null;
     repository: string | null;
     marketplace_plugin_id: string | null;
@@ -431,7 +439,7 @@ export async function listAppsByOwner(
     admin
       .from("plugins")
       .select(
-        "id, slug, name, description, logo, created_at, active, scan_status, permanently_blocked, unavailable_in, repository, marketplace_plugin_id, plugin_components(type, metadata)",
+        "id, slug, name, description, logo, created_at, active, scan_status, permanently_blocked, grok_bot_addable, unavailable_in, repository, marketplace_plugin_id, plugin_components(type, metadata)",
         { count: "exact" },
       )
       .eq("owner_id", ownerId)
@@ -462,6 +470,7 @@ export async function listAppsByOwner(
             marketplace_plugin_id: p.marketplace_plugin_id,
             components,
           })?.kind ?? null,
+        notAddable: p.active && !p.grok_bot_addable,
       },
     ];
   });

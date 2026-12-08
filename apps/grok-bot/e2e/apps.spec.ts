@@ -368,6 +368,14 @@ test.describe("apps", () => {
       "data-status",
       "pending",
     );
+    const notAddable = card(APP_FIXTURES.notAddable.name);
+    await expect(notAddable).toHaveAttribute("data-status", "unlisted");
+    await expect(notAddable.getByTestId("not-addable-note")).toBeVisible();
+    await expect(notAddable.getByTestId("edit-app")).toHaveCount(0);
+    await expect(notAddable.getByTestId("refresh-app")).toHaveCount(0);
+    await expect(
+      notAddable.locator(`a[href="/apps/${APP_FIXTURES.notAddable.slug}"]`),
+    ).toHaveCount(0);
     await expect(card(APP_FIXTURES.cursorOnly.name)).toHaveCount(0);
   });
 

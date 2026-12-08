@@ -354,6 +354,22 @@ function AppSubmissionCard({
             </span>
           )}
         </div>
+        {app.notAddable && (
+          <div className="sub-note" data-testid="not-addable-note">
+            <b>Not listed on Grok Bot Directory:</b> Grok Bot can’t add this app
+            from its current setup (it needs a public HTTPS MCP server, a
+            portable package runner like <code>npx</code> or <code>uvx</code>,
+            or a stored skill). It is still live on{" "}
+            <a
+              href={`https://grok-build.directory/plugins/${app.slug}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              grok-build.directory
+            </a>
+            .
+          </div>
+        )}
         <div className="sub-actions">
           {app.status === "listed" && (
             <Link className="btn btn-gray btn-sm" href={`/apps/${app.slug}`}>
