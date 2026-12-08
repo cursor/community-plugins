@@ -1,8 +1,13 @@
-import { ImageResponse } from "next/og";
 import { colorFor, initials } from "@/components/member-avatar";
 import { getCreatorProfile } from "@/data/creators";
 import { listingCounts } from "@/lib/creator-handle";
-import { botFaceUri, dataUri, OG_SIZE } from "@/lib/og";
+import {
+  botFaceUri,
+  dataUri,
+  fetchOgImage,
+  OG_SIZE,
+  renderOgImage,
+} from "@/lib/og";
 import { sharpXPhoto } from "@/lib/x-photo";
 
 export const alt = "A member's profile on Grok Bot Directory";
@@ -11,26 +16,6 @@ export const contentType = "image/png";
 
 const clip = (text: string, max: number) =>
   text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
-
-/**
- * The creator's photo as a data URI, or null: it lives on another host, so
- * it's fetched with a short wait and left out if that doesn't work.
- */
-async function photo(src: string | null): Promise<string | null> {
-  if (!src?.startsWith("https://")) return null;
-  try {
-    const res = await fetch(sharpXPhoto(src), {
-      signal: AbortSignal.timeout(3000),
-    });
-    const type = res.headers.get("content-type") ?? "";
-    if (!res.ok || !/^image\/(png|jpeg|gif)/.test(type)) return null;
-    const bytes = Buffer.from(await res.arrayBuffer());
-    if (bytes.length > 2_000_000) return null;
-    return `data:${type.split(";")[0]};base64,${bytes.toString("base64")}`;
-  } catch {
-    return null;
-  }
-}
 
 // The creator's photo and name, how much they have listed, and the faces of
 // their bots (the brand tool's art, as on a bot's own preview).
@@ -44,7 +29,7 @@ export default async function Image({
   const lockup = await dataUri("brand/lockup-black.svg", "image/svg+xml");
   const creator = profile?.creator;
   const [avatar, faces] = await Promise.all([
-    photo(creator?.image ?? null),
+    fetchOgImage(creator?.image ? sharpXPhoto(creator.image) : null),
     Promise.all(
       (profile?.bots ?? [])
         .slice(0, 5)
@@ -52,7 +37,7 @@ export default async function Image({
     ),
   ]);
   const name = creator?.name ?? "Profile not found";
-  return new ImageResponse(
+  return renderOgImage(
     <div
       style={{
         width: "100%",
@@ -127,6 +112,5 @@ export default async function Image({
       </div>
       <div style={{ fontSize: 24, color: "#0a0a0a" }}>grok-bot.directory</div>
     </div>,
-    size,
   );
 }

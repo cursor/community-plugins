@@ -2,7 +2,12 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { cacheLife } from "next/cache";
 import { ImageResponse } from "next/og";
-import type { ReactElement } from "react";
+import {
+  cloneElement,
+  isValidElement,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 
 export { formatCount } from "@/lib/utils";
 
@@ -220,6 +225,41 @@ export function OGLayout({ children }: { children: ReactElement }) {
   );
 }
 
+// Satori's bundled opentype.js throws (`lookupType: 5 - substFormat: 3 is not
+// yet supported`) when @vercel/og fetches Noto Sans Arabic from Google Fonts.
+const ARABIC_RE =
+  /[\p{Script=Arabic}\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+/gu;
+const NON_ASCII_RE = /[^\x20-\x7E]+/g;
+
+function stripPattern(text: string, pattern: RegExp): string {
+  pattern.lastIndex = 0;
+  if (!pattern.test(text)) return text;
+  pattern.lastIndex = 0;
+  return text
+    .replace(pattern, "")
+    .replace(/\s*[-–—]+\s*(?=[·|])/g, " ")
+    .replace(/\s*[-–—]+\s*$/g, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
+function stripText(
+  node: ReactNode,
+  clean: (text: string) => string,
+): ReactNode {
+  if (typeof node === "string") return clean(node);
+  if (Array.isArray(node)) {
+    return node.map((child) => stripText(child, clean));
+  }
+  if (isValidElement<{ children?: ReactNode }>(node)) {
+    if (node.type === "svg") return node;
+    const { children } = node.props;
+    if (children === undefined) return node;
+    return cloneElement(node, undefined, stripText(children, clean));
+  }
+  return node;
+}
+
 /**
  * Renders an OG element tree to PNG bytes.
  *
@@ -227,17 +267,41 @@ export function OGLayout({ children }: { children: ReactElement }) {
  * than the `ImageResponse` (a Response, not serializable). Call this inside a
  * `"use cache"` scope — build the JSX in the same scope, since React elements
  * must not cross a cache boundary as introspected arguments.
+ *
+ * If Satori rejects a dynamic font (notably Noto Sans Arabic's GSUB table),
+ * retry with the crashing script stripped instead of returning 500.
  */
 export async function renderOGBytes(
   element: ReactElement,
 ): Promise<Uint8Array> {
   const fonts = await loadFonts();
-  const image = new ImageResponse(element, {
-    width: OG.width,
-    height: OG.height,
-    fonts,
-  });
-  return new Uint8Array(await image.arrayBuffer());
+  const draw = async (tree: ReactElement) => {
+    const image = new ImageResponse(tree, {
+      width: OG.width,
+      height: OG.height,
+      fonts,
+    });
+    return new Uint8Array(await image.arrayBuffer());
+  };
+
+  try {
+    return await draw(element);
+  } catch (err) {
+    console.warn(
+      "[og] Satori render failed; retrying without unsupported scripts:",
+      err instanceof Error ? err.message : String(err),
+    );
+  }
+
+  try {
+    return await draw(
+      stripText(element, (t) => stripPattern(t, ARABIC_RE)) as ReactElement,
+    );
+  } catch {
+    return await draw(
+      stripText(element, (t) => stripPattern(t, NON_ASCII_RE)) as ReactElement,
+    );
+  }
 }
 
 export function ogResponse(bytes: Uint8Array) {

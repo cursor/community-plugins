@@ -1,4 +1,3 @@
-import { ImageResponse } from "next/og";
 import { colorFor, initials } from "@/components/member-avatar";
 import { getApp } from "@/data/apps";
 import {
@@ -6,7 +5,7 @@ import {
   creditedPublisher,
   primaryAppCategory,
 } from "@/lib/app-categories";
-import { dataUri, OG_SIZE } from "@/lib/og";
+import { dataUri, fetchOgImage, OG_SIZE, renderOgImage } from "@/lib/og";
 
 export const alt = "An app for Grok Bot on Grok Bot Directory";
 export const size = OG_SIZE;
@@ -14,21 +13,6 @@ export const contentType = "image/png";
 
 const clip = (text: string, max: number) =>
   text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
-
-// The image renderer only draws PNG and JPEG reliably, and a slow logo host
-// mustn't hold up the card; anything else falls back to initials.
-async function logoUri(url: string | null): Promise<string | null> {
-  if (!url) return null;
-  try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(3000) });
-    const type = res.headers.get("content-type") ?? "";
-    if (!res.ok || !/^image\/(png|jpeg)/.test(type)) return null;
-    const bytes = Buffer.from(await res.arrayBuffer());
-    return `data:${type};base64,${bytes.toString("base64")}`;
-  } catch {
-    return null;
-  }
-}
 
 // The app's logo with its card.
 export default async function Image({
@@ -38,10 +22,10 @@ export default async function Image({
 }) {
   const app = await getApp((await params).slug);
   const lockup = await dataUri("brand/lockup-black.svg", "image/svg+xml");
-  const logo = await logoUri(app?.logo ?? null);
+  const logo = await fetchOgImage(app?.logo ?? null);
   const name = app?.name ?? "App not found";
   const category = app ? primaryAppCategory(app.categories) : null;
-  return new ImageResponse(
+  return renderOgImage(
     <div
       style={{
         width: "100%",
@@ -124,6 +108,5 @@ export default async function Image({
         <div style={{ fontSize: 24, color: "#0a0a0a" }}>grok-bot.directory</div>
       </div>
     </div>,
-    size,
   );
 }
