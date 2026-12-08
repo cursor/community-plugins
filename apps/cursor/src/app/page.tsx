@@ -3,11 +3,15 @@ import { cacheLife, cacheTag } from "next/cache";
 import { Startpage } from "@/components/startpage";
 import { getLeaderboardSnapshot } from "@/data/leaderboard";
 import { getTotalUsers } from "@/data/queries";
+import { homeJsonLd, serializeJsonLd } from "@/lib/json-ld";
 import { LEADERBOARD_CHUNK, pickInitialItems } from "@/lib/plugins/leaderboard";
 
 export const metadata: Metadata = {
   title: "Grok Build Directory - Plugins for Grok Build",
   description: "Discover plugins built by the Grok Build community.",
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     title: "Grok Build Directory - Plugins for Grok Build",
     description: "Discover plugins built by the Grok Build community.",
@@ -43,6 +47,11 @@ export default async function Page() {
 
   return (
     <div className="min-h-screen w-full">
+      <script
+        type="application/ld+json"
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: static site JSON-LD
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(homeJsonLd()) }}
+      />
       <div className="w-full">
         <Startpage
           initialItems={pickInitialItems(

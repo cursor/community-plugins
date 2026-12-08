@@ -86,7 +86,13 @@ function Fact({
   );
 }
 
-export function PluginDetailView({ plugin }: { plugin: PluginRow }) {
+export function PluginDetailView({
+  plugin,
+  footer,
+}: {
+  plugin: PluginRow;
+  footer?: React.ReactNode;
+}) {
   const [isOwner, setIsOwner] = useState(false);
   const [installCount, setInstallCount] = useState(plugin.install_count);
 
@@ -340,6 +346,8 @@ export function PluginDetailView({ plugin }: { plugin: PluginRow }) {
           </div>
         </section>
       )}
+
+      {footer}
     </div>
   );
 }

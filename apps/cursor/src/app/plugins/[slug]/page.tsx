@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PluginDetailView } from "@/components/plugins/plugin-detail";
+import { RelatedPluginsSection } from "@/components/plugins/related-plugins";
 import { getPluginBySlug, getPluginListing } from "@/data/queries";
+import { getRelatedPluginsForDetail } from "@/data/related";
+import { pluginJsonLd, serializeJsonLd } from "@/lib/json-ld";
 
 type Params = Promise<{ slug: string }>;
 
@@ -23,6 +26,9 @@ export async function generateMetadata({
       // The root layout's title template adds the site name.
       title: plugin.name,
       description,
+      alternates: {
+        canonical: `/plugins/${plugin.slug}`,
+      },
       openGraph: {
         title,
         description,
@@ -55,5 +61,43 @@ export default async function Page({ params }: { params: Params }) {
   const { data: plugin } = await getPluginBySlug(slug);
   if (!plugin || plugin.unavailable_in?.includes("cursor")) notFound();
 
-  return <PluginDetailView plugin={plugin} />;
+  const discovery = plugin.active
+    ? await getRelatedPluginsForDetail(plugin)
+    : null;
+
+  return (
+    <>
+      {plugin.active ? (
+        <script
+          type="application/ld+json"
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: serialized with < escaped
+          dangerouslySetInnerHTML={{
+            __html: serializeJsonLd(pluginJsonLd(plugin)),
+          }}
+        />
+      ) : null}
+      <PluginDetailView
+        plugin={plugin}
+        footer={
+          discovery ? (
+            <>
+              {discovery.byAuthor ? (
+                <RelatedPluginsSection
+                  heading={`More by ${discovery.byAuthor.authorName}`}
+                  viewAllHref={`/?q=${encodeURIComponent(discovery.byAuthor.authorName)}`}
+                  items={discovery.byAuthor.items}
+                />
+              ) : null}
+              {discovery.related ? (
+                <RelatedPluginsSection
+                  heading={discovery.related.heading}
+                  items={discovery.related.items}
+                />
+              ) : null}
+            </>
+          ) : null
+        }
+      />
+    </>
+  );
 }
