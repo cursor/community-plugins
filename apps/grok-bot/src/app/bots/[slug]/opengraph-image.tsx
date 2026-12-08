@@ -1,7 +1,6 @@
-import { ImageResponse } from "next/og";
 import { getListedBot } from "@/data/bots";
 import { categoryLabel } from "@/lib/categories";
-import { botFaceUri, dataUri, OG_SIZE } from "@/lib/og";
+import { botFaceUri, dataUri, OG_SIZE, renderOgImage } from "@/lib/og";
 
 export const alt = "A Grok Bot on Grok Bot Directory";
 export const size = OG_SIZE;
@@ -21,7 +20,7 @@ export default async function Image({
   const face = bot
     ? await botFaceUri(bot.body, bot.color)
     : await botFaceUri("blob", "black", "neutral");
-  return new ImageResponse(
+  return renderOgImage(
     <div
       style={{
         width: "100%",
@@ -84,6 +83,5 @@ export default async function Image({
         <div style={{ fontSize: 24, color: "#0a0a0a" }}>grok-bot.directory</div>
       </div>
     </div>,
-    size,
   );
 }
