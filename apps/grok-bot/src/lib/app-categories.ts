@@ -10,6 +10,15 @@ export function appCategoryLabel(id: string): string | null {
   return LABELS.get(id) ?? null;
 }
 
+export function appCategorySlug(id: string): string {
+  return id.toLowerCase().replaceAll("_", "-");
+}
+
+export function appCategoryBySlug(slug: string) {
+  const lower = slug.toLowerCase();
+  return APP_CATEGORIES.find((c) => appCategorySlug(c.id) === lower) ?? null;
+}
+
 /** The app's first category the directory knows, for bylines. */
 export function primaryAppCategory(categories: string[]): string | null {
   return categories.find((c) => LABELS.has(c)) ?? null;

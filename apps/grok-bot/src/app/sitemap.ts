@@ -2,6 +2,8 @@ import type { MetadataRoute } from "next";
 import { listApps } from "@/data/apps";
 import { listListedBots } from "@/data/bots";
 import { listCreators } from "@/data/creators";
+import { APP_CATEGORIES, appCategorySlug } from "@/lib/app-categories";
+import { CATEGORIES } from "@/lib/categories";
 import { creatorPath } from "@/lib/creator-handle";
 import { siteUrl } from "@/lib/og";
 
@@ -21,6 +23,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/?tab=apps`, changeFrequency: "daily", priority: 0.9 },
     { url: `${base}/about`, changeFrequency: "monthly", priority: 0.4 },
     { url: `${base}/whats-new`, changeFrequency: "weekly", priority: 0.3 },
+    ...CATEGORIES.map((c) => ({
+      url: `${base}/categories/${c.id}`,
+      changeFrequency: "daily" as const,
+      priority: 0.85,
+    })),
+    ...APP_CATEGORIES.map((c) => ({
+      url: `${base}/apps/categories/${appCategorySlug(c.id)}`,
+      changeFrequency: "daily" as const,
+      priority: 0.8,
+    })),
     ...bots.map((bot) => ({
       url: `${base}/bots/${bot.slug}`,
       lastModified: new Date(bot.reviewedAt ?? bot.submittedAt),

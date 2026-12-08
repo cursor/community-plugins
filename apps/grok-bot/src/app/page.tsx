@@ -6,6 +6,7 @@ import { firstAppsPage } from "@/data/apps";
 import { firstBotsPage } from "@/data/bots";
 import { appCategoryLabel } from "@/lib/app-categories";
 import { isCategoryId } from "@/lib/categories";
+import { homeJsonLd, serializeJsonLd } from "@/lib/json-ld";
 import { OG_SIZE } from "@/lib/og";
 
 // Listings and install counts change constantly; render per request.
@@ -65,6 +66,11 @@ export default async function HomePage({ searchParams }: Props) {
   const apps = firstAppsPage({ category: appsCategory || null });
   return (
     <div className="shell start">
+      <script
+        type="application/ld+json"
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: static site JSON-LD
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(homeJsonLd()) }}
+      />
       <HomeIntro>
         <HomeDirectory
           bots={bots}
