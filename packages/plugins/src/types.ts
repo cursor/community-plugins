@@ -158,6 +158,7 @@ export type PluginRow = {
   marketplace_plugin_id: string | null;
   marketplace_updated_at: string | null;
   marketplace_categories: string[];
+  app_category?: string | null;
   /** Clients the plugin doesn't work in: "cursor" and/or "grok_bot". */
   unavailable_in: string[];
   plugin_components?: PluginComponent[];
