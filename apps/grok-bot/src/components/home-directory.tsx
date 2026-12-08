@@ -3,7 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { Activity, type ReactNode, Suspense, use, useEffect } from "react";
 import type { AppsFirstPage } from "@/data/apps";
-import type { DirectoryBot } from "@/data/bots";
+import type { BotsFirstPage } from "@/data/bots";
 import { AppDirectory } from "./app-directory";
 import { Directory } from "./directory";
 import { HeroCta } from "./hero-cta";
@@ -32,11 +32,14 @@ const TITLE: Record<Tab, string> = {
  */
 export function HomeDirectory({
   bots,
+  botsCategory,
   apps,
   appsCategory,
   children,
 }: {
-  bots: Promise<DirectoryBot[]>;
+  bots: Promise<BotsFirstPage>;
+  /** The category the server picked `bots` for, or "". */
+  botsCategory: string;
   apps: Promise<AppsFirstPage>;
   /** The category the server picked `apps` for, or "". */
   appsCategory: string;
@@ -74,7 +77,7 @@ export function HomeDirectory({
             stands in for them. */}
         <Activity mode={tab === "bots" ? "visible" : "hidden"}>
           <Suspense fallback={<div className="list-pending" />}>
-            <BotList bots={bots} />
+            <BotList bots={bots} category={botsCategory} />
           </Suspense>
         </Activity>
         <Activity mode={tab === "apps" ? "visible" : "hidden"}>
@@ -87,8 +90,15 @@ export function HomeDirectory({
   );
 }
 
-function BotList({ bots }: { bots: Promise<DirectoryBot[]> }) {
-  return <Directory bots={use(bots)} />;
+// The top of Trending; the browser fetches the rest when it's asked for.
+function BotList({
+  bots,
+  category,
+}: {
+  bots: Promise<BotsFirstPage>;
+  category: string;
+}) {
+  return <Directory first={use(bots)} firstCategory={category} />;
 }
 
 // The top of Trending; the browser fetches the rest when it's asked for.

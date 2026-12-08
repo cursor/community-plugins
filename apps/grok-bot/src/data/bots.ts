@@ -3,6 +3,7 @@ import "server-only";
 import { cache } from "react";
 import slugify from "slugify";
 import { type Body, bodyForShape } from "@/lib/avatar";
+import { compareBots } from "@/lib/bot-sort";
 import { creatorHandle } from "@/lib/creator-handle";
 import { CACHE_ON, cached } from "@/lib/data-cache";
 import { createClient as createAdminClient } from "@/utils/supabase/admin-client";
@@ -69,6 +70,65 @@ export type DirectoryBot = {
   removedByOwner: boolean;
   /** The member who submitted it, when their profile is public. */
   submitter: string | null;
+};
+
+/**
+ * What a row in the Bots list shows, filters and searches. Sending only this
+ * (and only the first rows in the home page HTML) keeps initial loads small.
+ */
+export type BotListItem = Pick<
+  DirectoryBot,
+  | "id"
+  | "slug"
+  | "shareId"
+  | "name"
+  | "description"
+  | "body"
+  | "color"
+  | "category"
+  | "installs"
+  | "installsRecent"
+  | "submittedAt"
+  | "reviewedAt"
+> & {
+  creator: Pick<DirectoryBot["creator"], "name" | "xHandle" | "profile">;
+};
+
+const LIST_DESCRIPTION_CHARS = 200;
+
+export function toBotListItem(bot: DirectoryBot): BotListItem {
+  const description =
+    bot.description.length > LIST_DESCRIPTION_CHARS
+      ? `${bot.description.slice(0, LIST_DESCRIPTION_CHARS).trimEnd()}…`
+      : bot.description;
+  return {
+    id: bot.id,
+    slug: bot.slug,
+    shareId: bot.shareId,
+    name: bot.name,
+    description,
+    body: bot.body,
+    color: bot.color,
+    category: bot.category,
+    installs: bot.installs,
+    installsRecent: bot.installsRecent,
+    submittedAt: bot.submittedAt,
+    reviewedAt: bot.reviewedAt,
+    creator: {
+      name: bot.creator.name,
+      xHandle: bot.creator.xHandle,
+      profile: bot.creator.profile,
+    },
+  };
+}
+
+export type BotsFirstPage = {
+  /** The first rows, in Trending order. */
+  bots: BotListItem[];
+  /** How many listed bots match the chosen category (or all of them). */
+  total: number;
+  /** Category ids that hold at least one listed bot, for the filter chips. */
+  categories: string[];
 };
 
 type BotRow = {
@@ -260,6 +320,39 @@ export async function listListedBots(): Promise<DirectoryBot[]> {
   return [first, ...rest]
     .flatMap((piece) => piece.bots)
     .filter((bot) => !seen.has(bot.id) && seen.add(bot.id));
+}
+
+const cachedFirstBotsPage = cached(
+  "listed-bots-first-page",
+  ["bots"],
+  async (limit: number, category: string | null): Promise<BotsFirstPage> => {
+    const all = await listListedBots();
+    const categories = [...new Set(all.map((b) => b.category))];
+    const filtered = category
+      ? all.filter((b) => b.category === category)
+      : all;
+    const sorted = [...filtered].sort(compareBots("trending"));
+    return {
+      bots: sorted.slice(0, limit).map(toBotListItem),
+      total: sorted.length,
+      categories,
+    };
+  },
+);
+
+/**
+ * The first rows of the Bots list in Trending order, with the total count and
+ * populated categories, so the home page doesn't serialize thousands of bots
+ * into HTML on every visit.
+ */
+export function firstBotsPage({
+  limit = 60,
+  category = null,
+}: {
+  limit?: number;
+  category?: string | null;
+} = {}): Promise<BotsFirstPage> {
+  return cachedFirstBotsPage(limit, category);
 }
 
 const RELATED = 3;
