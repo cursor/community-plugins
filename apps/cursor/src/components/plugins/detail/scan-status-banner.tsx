@@ -1,8 +1,13 @@
 "use client";
 
 import type { PluginRow } from "@directories/plugins/types";
-import { Loader2, ShieldAlert } from "lucide-react";
+import { Loader2, RefreshCw, ShieldAlert } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useAction } from "next-safe-action/hooks";
+import { toast } from "sonner";
+import { rescanOwnPluginAction } from "@/actions/rescan-own-plugin";
+import { Button } from "@/components/ui/button";
 
 export function ScanStatusBanner({
   plugin,
@@ -11,6 +16,20 @@ export function ScanStatusBanner({
   plugin: PluginRow;
   isOwner: boolean;
 }) {
+  const router = useRouter();
+  const { execute: rescan, isExecuting: isRescanning } = useAction(
+    rescanOwnPluginAction,
+    {
+      onSuccess: () => {
+        toast.success("Scan queued. The listing updates when it finishes.");
+        router.refresh();
+      },
+      onError: ({ error }) => {
+        toast.error(error.serverError ?? "Failed to start the scan.");
+      },
+    },
+  );
+
   const status = plugin.scan_status;
 
   if (status === "safe") return null;
@@ -33,11 +52,29 @@ export function ScanStatusBanner({
 
   if (status === "error") {
     return (
-      <div className="mb-6 flex items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/5 px-4 py-3">
-        <ShieldAlert className="size-4 text-amber-500" />
-        <span className="text-sm text-amber-600 dark:text-amber-400">
-          Scan failed. An admin will re-run it shortly.
-        </span>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-500/30 bg-amber-500/5 px-4 py-3">
+        <div className="flex items-center gap-2">
+          <ShieldAlert className="size-4 shrink-0 text-amber-500" />
+          <span className="text-sm text-amber-600 dark:text-amber-400">
+            Scan failed. Re-run it now, or an admin will review it shortly.
+          </span>
+        </div>
+        {isOwner && !plugin.permanently_blocked ? (
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={isRescanning}
+            className="gap-1.5"
+            onClick={() => rescan({ pluginId: plugin.id })}
+          >
+            {isRescanning ? (
+              <Loader2 className="size-3.5 animate-spin" />
+            ) : (
+              <RefreshCw className="size-3.5" />
+            )}
+            Re-run scan
+          </Button>
+        ) : null}
       </div>
     );
   }
