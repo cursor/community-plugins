@@ -12,13 +12,17 @@ import { buildMCPInstallDeepLink } from "./deeplinks";
 function resolveMcpConfig(
   content: string | null,
   meta: Record<string, unknown>,
+  fallbackName: string,
 ): { name: string; config: Record<string, unknown> } | null {
   // Try content first, then metadata.config
   let parsed: Record<string, unknown> | null = null;
 
   if (content) {
     try {
-      parsed = JSON.parse(content);
+      const value: unknown = JSON.parse(content);
+      if (value && typeof value === "object" && !Array.isArray(value)) {
+        parsed = value as Record<string, unknown>;
+      }
     } catch {
       return null;
     }
@@ -43,8 +47,14 @@ function resolveMcpConfig(
     }
   }
 
-  // Content is already a raw config (no mcpServers wrapper)
-  return { name: (meta?.name as string) ?? "server", config: parsed };
+  // Content is already a raw config (no mcpServers wrapper). Ingestion strips
+  // the wrapper, so fall back to the component name before the generic default
+  // — otherwise every such server installs as literally "server".
+  const metaName = typeof meta?.name === "string" ? meta.name.trim() : "";
+  return {
+    name: metaName || fallbackName.trim() || "server",
+    config: parsed,
+  };
 }
 
 export function McpSection({
@@ -70,10 +80,15 @@ export function McpSection({
         let installLink = mcpLink ?? null;
         let configPreview: string | null = null;
         try {
-          const resolved = resolveMcpConfig(mcp.content, meta);
+          const resolved = resolveMcpConfig(mcp.content, meta, mcp.name);
           if (resolved) {
-            const serialized = JSON.stringify(resolved.config, null, 2);
-            configPreview = serialized;
+            // Show the wrapped form: this is what a user pastes into
+            // mcp.json. The bare inner object is not valid there.
+            configPreview = JSON.stringify(
+              { mcpServers: { [resolved.name]: resolved.config } },
+              null,
+              2,
+            );
             if (!installLink) {
               installLink = buildMCPInstallDeepLink(
                 resolved.name,
@@ -131,8 +146,11 @@ export function McpSection({
                     mcp_link={installLink}
                     onInstall={onInstall}
                   />
-                ) : installable && mcp.content ? (
-                  <CopyButton text={mcp.content} onCopy={onInstall} />
+                ) : installable && (configPreview ?? mcp.content) ? (
+                  <CopyButton
+                    text={configPreview ?? mcp.content ?? ""}
+                    onCopy={onInstall}
+                  />
                 ) : null}
               </div>
             </div>
@@ -140,8 +158,9 @@ export function McpSection({
             {isExpanded && configPreview && (
               <div className="mt-3">
                 <p className="mb-2 text-[13px] leading-5 text-muted-foreground">
-                  This config will be passed to Grok Build on install. Inspect
-                  `command`, `args`, and `env` before continuing.
+                  This config will be passed to Grok Build on install, and is
+                  what you paste into `mcp.json` to add the server by hand.
+                  Inspect `command`, `args`, and `env` before continuing.
                 </p>
                 <div className="max-h-96 overflow-y-auto rounded-xl border border-border bg-editor p-4 font-mono text-xs leading-6 text-muted-foreground">
                   <code className="block whitespace-pre-wrap">
