@@ -10,6 +10,10 @@ const columns = [
     title: "Directory",
     links: [
       { href: "/", label: "Plugins" },
+      { href: "/mcp-servers", label: "MCP Servers" },
+      { href: "/skills", label: "Skills" },
+      { href: "/rules", label: "Rules" },
+      { href: "/agents", label: "Agents" },
       { href: "/plugins/new", label: "Submit a plugin" },
       { href: "/members", label: "Members" },
       { href: "/members/companies", label: "Companies" },

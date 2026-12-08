@@ -5,6 +5,10 @@ import { RelatedPluginsSection } from "@/components/plugins/related-plugins";
 import { getPluginBySlug, getPluginListing } from "@/data/queries";
 import { getRelatedPluginsForDetail } from "@/data/related";
 import { pluginJsonLd, serializeJsonLd } from "@/lib/json-ld";
+import {
+  categoryBrowseById,
+  componentBrowseByType,
+} from "@/lib/plugins/browse";
 
 type Params = Promise<{ slug: string }>;
 
@@ -65,6 +69,12 @@ export default async function Page({ params }: { params: Params }) {
     ? await getRelatedPluginsForDetail(plugin)
     : null;
 
+  const relatedLink = discovery?.related?.categoryId
+    ? categoryBrowseById(discovery.related.categoryId)
+    : discovery?.related?.componentType
+      ? componentBrowseByType(discovery.related.componentType)
+      : null;
+
   return (
     <>
       {plugin.active ? (
@@ -72,7 +82,14 @@ export default async function Page({ params }: { params: Params }) {
           type="application/ld+json"
           // biome-ignore lint/security/noDangerouslySetInnerHtml: serialized with < escaped
           dangerouslySetInnerHTML={{
-            __html: serializeJsonLd(pluginJsonLd(plugin)),
+            __html: serializeJsonLd(
+              pluginJsonLd(
+                plugin,
+                relatedLink
+                  ? { label: relatedLink.label, href: relatedLink.href }
+                  : null,
+              ),
+            ),
           }}
         />
       ) : null}
@@ -91,6 +108,7 @@ export default async function Page({ params }: { params: Params }) {
               {discovery.related ? (
                 <RelatedPluginsSection
                   heading={discovery.related.heading}
+                  viewAllHref={relatedLink?.href}
                   items={discovery.related.items}
                 />
               ) : null}
