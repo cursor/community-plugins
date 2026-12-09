@@ -13,6 +13,27 @@
 // ample headroom for disambiguating suffixes.
 export const MAX_SLUG_LENGTH = 80;
 
+/**
+ * Static route segments directly under `/plugins/` (grok-build) and `/apps/`
+ * (grok-bot) that Next.js resolves ahead of `[slug]`.
+ */
+export const RESERVED_PLUGIN_SLUGS = new Set([
+  "new",
+  "opengraph-image",
+  "categories",
+]);
+
+/**
+ * Matches the DB `generate_plugin_slug()` normalization so callers can tell
+ * whether an omitted slug would collide with a reserved static route segment.
+ */
+export function dbDerivedPluginSlug(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
 /** Dependency-free FNV-1a hash, base36, for a stable non-empty slug fallback. */
 function stableHash(value: string): string {
   let hash = 0x811c9dc5;

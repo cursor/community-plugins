@@ -11,7 +11,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { refreshGrokBotAddable } from "./grok-bot-add";
 import { enqueuePluginScan } from "./queue";
-import { resolveComponentSlug } from "./slug";
+import {
+  dbDerivedPluginSlug,
+  RESERVED_PLUGIN_SLUGS,
+  resolveComponentSlug,
+} from "./slug";
 
 type ComponentInput = {
   type: string;
@@ -77,6 +81,26 @@ export class InsertPluginError extends Error {
   }
 }
 
+async function resolvePluginSlug(
+  supabase: SupabaseClient,
+  input: Pick<InsertPluginInput, "name" | "slug">,
+): Promise<string | undefined> {
+  const candidate = input.slug
+    ? input.slug.trim().toLowerCase()
+    : dbDerivedPluginSlug(input.name);
+  if (!RESERVED_PLUGIN_SLUGS.has(candidate)) {
+    return input.slug;
+  }
+  const safeBase = `${candidate}-plugin`;
+  const { data: taken } = await supabase
+    .from("plugins")
+    .select("id")
+    .eq("slug", safeBase)
+    .maybeSingle();
+  if (!taken) return safeBase;
+  return `${safeBase}-${crypto.randomUUID().slice(0, 6)}`;
+}
+
 /**
  * Inserts the plugin with a service-role client. `enqueued` reports whether
  * the security scan was queued, so a caller that can reach the drain route
@@ -89,12 +113,13 @@ export async function insertPlugin(
 ): Promise<{ id: string; slug: string; enqueued: boolean }> {
   const park = options.park === true;
   const skipScan = !park && options.skipScan === true;
+  const resolvedSlug = await resolvePluginSlug(supabase, input);
 
   const { data: plugin, error: pluginError } = await supabase
     .from("plugins")
     .insert({
       name: input.name,
-      ...(input.slug ? { slug: input.slug } : {}),
+      ...(resolvedSlug ? { slug: resolvedSlug } : {}),
       description: input.description,
       logo: input.logo || null,
       repository: input.repository || null,
