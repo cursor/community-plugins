@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { getViewerAction } from "@/actions/get-viewer";
+import { userProfilePath } from "@/lib/user-slug";
 import { cn } from "@/lib/utils";
 import { createClient } from "@/utils/supabase/client";
 import { navigationLinks } from "./header";
@@ -42,6 +43,15 @@ export function MobileMenu() {
       getUser();
     }
   }, [pathname]);
+
+  useEffect(() => {
+    const refresh = async () => {
+      const result = await getViewerAction();
+      setUser(result?.data?.user ?? null);
+    };
+    window.addEventListener("viewer-updated", refresh);
+    return () => window.removeEventListener("viewer-updated", refresh);
+  }, []);
 
   useEffect(() => {
     if (isOpen) {
@@ -120,7 +130,7 @@ export function MobileMenu() {
                 {user ? (
                   <>
                     <Link
-                      href={`/u/${user?.slug}`}
+                      href={userProfilePath(user.slug)}
                       onClick={() => setIsOpen(false)}
                     >
                       <Button

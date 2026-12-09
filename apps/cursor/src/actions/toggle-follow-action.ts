@@ -2,6 +2,7 @@
 
 import { revalidateTag, updateTag } from "next/cache";
 import { z } from "zod";
+import { decodeRouteParam, userCacheTag } from "@/lib/user-slug";
 import { createClient } from "@/utils/supabase/admin-client";
 import { authActionClient } from "./safe-action";
 
@@ -26,7 +27,7 @@ export const toggleFollowAction = authActionClient
       const invalidate = () => {
         // Profile follower counts, the followed user's followers list, and
         // the current user's following list must all reflect the change.
-        updateTag(`user-${slug}`);
+        updateTag(userCacheTag(decodeRouteParam(slug)));
         updateTag(`followers-${userId}`);
         updateTag(`following-${currentUserId}`);
         // The members directory caches rows (incl. follower_count) under

@@ -18,6 +18,11 @@ import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  isValidUserSlug,
+  suggestAsciiUserSlug,
+  USER_SLUG_PATTERN,
+} from "@/lib/user-slug";
 
 const formSchema = z.object({
   name: z
@@ -56,9 +61,16 @@ const formSchema = z.object({
     .url({ message: "Please enter a valid X URL." })
     .or(z.literal("")),
   is_public: z.boolean().optional(),
-  slug: z.string().min(1, {
-    message: "Username is required.",
-  }),
+  slug: z
+    .string()
+    .trim()
+    .min(1, {
+      message: "Username is required.",
+    })
+    .regex(USER_SLUG_PATTERN, {
+      message:
+        "Use only letters, numbers, hyphens, underscores, or dots (no spaces).",
+    }),
 });
 
 type ProfileData = {
@@ -73,7 +85,11 @@ type ProfileData = {
 };
 
 export function ProfileForm({ data }: { data: ProfileData }) {
-  const { execute, isExecuting } = useAction(editProfileAction);
+  const { execute, isExecuting, result } = useAction(editProfileAction, {
+    onNavigation: () => {
+      window.dispatchEvent(new Event("viewer-updated"));
+    },
+  });
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -88,6 +104,11 @@ export function ProfileForm({ data }: { data: ProfileData }) {
       slug: data?.slug,
     },
   });
+
+  const watchedSlug = form.watch("slug") ?? "";
+  const suggestedSlug = !isValidUserSlug(watchedSlug)
+    ? suggestAsciiUserSlug(watchedSlug || data?.name || "")
+    : "";
 
   const onSubmit = (data: z.infer<typeof formSchema>) => {
     execute({
@@ -138,6 +159,23 @@ export function ProfileForm({ data }: { data: ProfileData }) {
                       className="placeholder:text-[#878787] border-border"
                     />
                   </FormControl>
+                  {suggestedSlug ? (
+                    <p className="text-xs text-muted-foreground">
+                      Use a URL-safe username.{" "}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          form.setValue("slug", suggestedSlug, {
+                            shouldValidate: true,
+                            shouldDirty: true,
+                          })
+                        }
+                        className="underline hover:text-foreground"
+                      >
+                        Use &ldquo;{suggestedSlug}&rdquo;
+                      </button>
+                    </p>
+                  ) : null}
                   <FormMessage />
                 </FormItem>
               )}
@@ -260,6 +298,10 @@ export function ProfileForm({ data }: { data: ProfileData }) {
             />
           </div>
         </ScrollArea>
+
+        {result.serverError ? (
+          <p className="text-sm text-destructive">{result.serverError}</p>
+        ) : null}
 
         <Button
           type="submit"

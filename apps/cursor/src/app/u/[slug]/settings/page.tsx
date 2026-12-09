@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { NotificationSettings } from "@/components/profile/notification-settings";
 import { ProfileTop } from "@/components/profile/profile-top";
 import { getUserProfile } from "@/data/queries";
+import { decodeRouteParam, userProfilePath } from "@/lib/user-slug";
 import { getSession } from "@/utils/supabase/auth";
 
 type Params = Promise<{ slug: string }>;
@@ -13,9 +14,10 @@ type Params = Promise<{ slug: string }>;
  */
 async function SettingsContent({ params }: { params: Params }) {
   const { slug } = await params;
+  const decoded = decodeRouteParam(slug);
 
   const session = await getSession();
-  const { data } = await getUserProfile(slug, session?.user?.id);
+  const { data } = await getUserProfile(decoded, session?.user?.id);
 
   if (!data) {
     return (
@@ -26,7 +28,7 @@ async function SettingsContent({ params }: { params: Params }) {
   }
 
   if (data.id !== session?.user?.id) {
-    redirect(`/u/${slug}`);
+    redirect(userProfilePath(decoded));
   }
 
   return (

@@ -2,18 +2,23 @@ import { Suspense } from "react";
 import { Company } from "@/components/company";
 import { CompanySkeleton } from "@/components/company/company-skeleton";
 import { getCompanyProfile } from "@/data/queries";
+import { decodeRouteParam } from "@/lib/user-slug";
 
 type Params = Promise<{ slug: string }>;
 
 export async function generateMetadata({ params }: { params: Params }) {
   const { slug } = await params;
 
-  const { data } = await getCompanyProfile(slug);
+  const { data } = await getCompanyProfile(decodeRouteParam(slug));
 
-  const title = `${data?.name}'s Profile | Grok Build Directory`;
+  if (!data) {
+    return { title: "Company not found" };
+  }
+
+  const title = `${data.name}'s Profile | Grok Build Directory`;
   return {
     // The root layout's title template adds the site name.
-    title: `${data?.name}'s Profile`,
+    title: `${data.name}'s Profile`,
     openGraph: { title },
     twitter: { title },
   };
@@ -25,7 +30,7 @@ export async function generateMetadata({ params }: { params: Params }) {
  */
 async function CompanyLoader({ params }: { params: Params }) {
   const { slug } = await params;
-  return <Company slug={slug} />;
+  return <Company slug={decodeRouteParam(slug)} />;
 }
 
 export default function Page({ params }: { params: Params }) {

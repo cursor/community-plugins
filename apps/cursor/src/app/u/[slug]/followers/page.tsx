@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { MembersCard } from "@/components/members/members-card";
 import { ProfileTop } from "@/components/profile/profile-top";
 import { getUserFollowers, getUserProfile } from "@/data/queries";
+import { decodeRouteParam } from "@/lib/user-slug";
 import { getSession } from "@/utils/supabase/auth";
 
 type Params = Promise<{ slug: string }>;
@@ -10,10 +11,14 @@ type Params = Promise<{ slug: string }>;
 export async function generateMetadata({ params }: { params: Params }) {
   const { slug } = await params;
 
-  const { data } = await getUserProfile(slug);
+  const { data } = await getUserProfile(decodeRouteParam(slug));
+
+  if (!data) {
+    return { title: "User not found" };
+  }
 
   return {
-    title: `${data?.name}'s Followers`,
+    title: `${data.name}'s Followers`,
   };
 }
 
@@ -30,7 +35,7 @@ async function FollowersList({ params }: { params: Params }) {
     redirect("/login");
   }
 
-  const { data } = await getUserProfile(slug);
+  const { data } = await getUserProfile(decodeRouteParam(slug));
 
   if (!data) {
     return (

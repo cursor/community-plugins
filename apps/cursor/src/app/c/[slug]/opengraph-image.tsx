@@ -1,6 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { getCompanyProfile } from "@/data/queries";
 import { loadOgImage, OG, OGLayout, ogResponse, renderOGBytes } from "@/lib/og";
+import { decodeRouteParam } from "@/lib/user-slug";
 
 export const alt = "Company Profile";
 export const size = { width: OG.width, height: OG.height };
@@ -9,7 +10,7 @@ export const contentType = "image/png";
 async function renderImage(slug: string) {
   "use cache";
   cacheLife("days");
-  cacheTag("companies", `company-${slug}`);
+  cacheTag("companies", `company-${encodeURIComponent(slug)}`);
 
   const { data } = await getCompanyProfile(slug);
 
@@ -134,5 +135,5 @@ export default async function Image({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  return ogResponse(await renderImage(slug));
+  return ogResponse(await renderImage(decodeRouteParam(slug)));
 }

@@ -2,6 +2,7 @@
 
 import { updateTag } from "next/cache";
 import { z } from "zod";
+import { userCacheTag } from "@/lib/user-slug";
 import { createClient } from "@/utils/supabase/admin-client";
 import { ownUploadUrl } from "@/utils/uploads";
 import { ActionError, authActionClient } from "./safe-action";
@@ -34,6 +35,6 @@ export const setProfileImageAction = authActionClient
       throw new ActionError(error.message);
     }
 
-    updateTag(`user-${data.slug}`);
+    updateTag(userCacheTag(data.slug));
     return { url: saved };
   });

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { AmbassadorBadge } from "@/components/ambassador-badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { userProfilePath } from "@/lib/user-slug";
 import { cn, formatCount } from "@/lib/utils";
 
 export function MembersCard({
@@ -22,7 +23,7 @@ export function MembersCard({
 }) {
   return (
     <Link
-      href={`/u/${member.slug}`}
+      href={userProfilePath(member.slug)}
       className={cn(
         "group flex items-center gap-3 rounded-md border border-border bg-transparent p-3 transition-colors hover:border-input hover:bg-transparent",
         noBorder &&

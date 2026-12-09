@@ -1,6 +1,6 @@
 import { colorFor, initials } from "@/components/member-avatar";
 import { getCreatorProfile } from "@/data/creators";
-import { listingCounts } from "@/lib/creator-handle";
+import { decodeHandle, listingCounts } from "@/lib/creator-handle";
 import {
   botFaceUri,
   dataUri,
@@ -25,7 +25,7 @@ export default async function Image({
   params: Promise<{ handle: string }>;
 }) {
   const { handle } = await params;
-  const profile = await getCreatorProfile(decodeURIComponent(handle));
+  const profile = await getCreatorProfile(decodeHandle(handle));
   const lockup = await dataUri("brand/lockup-black.svg", "image/svg+xml");
   const creator = profile?.creator;
   const [avatar, faces] = await Promise.all([

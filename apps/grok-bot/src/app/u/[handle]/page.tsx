@@ -6,7 +6,7 @@ import { BotRow } from "@/components/bot-row";
 import { CopyLink } from "@/components/copy-link";
 import { MemberAvatar } from "@/components/member-avatar";
 import { getCreatorProfile } from "@/data/creators";
-import { creatorPath, listingCounts } from "@/lib/creator-handle";
+import { creatorPath, decodeHandle, listingCounts } from "@/lib/creator-handle";
 import { formatAddCount } from "@/lib/format";
 
 // A member's public profile: their listed bots and apps on one page they
@@ -18,11 +18,7 @@ type Props = { params: Promise<{ handle: string }> };
 /** The handle as written in the address ("%40name" for "@name"). */
 async function handleIn(params: Props["params"]): Promise<string> {
   const { handle } = await params;
-  try {
-    return decodeURIComponent(handle);
-  } catch {
-    return handle;
-  }
+  return decodeHandle(handle);
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

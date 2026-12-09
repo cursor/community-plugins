@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { userProfilePath } from "@/lib/user-slug";
 import { createClient } from "@/utils/supabase/admin-client";
 import { authActionClient } from "./safe-action";
 
@@ -30,7 +31,7 @@ export const updateSettingsAction = authActionClient
       throw new Error(error.message);
     }
 
-    revalidatePath(`/u/${data.slug}/settings`);
+    revalidatePath(userProfilePath(data.slug, "settings"));
 
     return data;
   });
