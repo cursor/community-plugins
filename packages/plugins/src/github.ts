@@ -59,65 +59,70 @@ function parseFrontmatter(input: string): {
   data: Record<string, unknown>;
   body: string;
 } {
-  const content = input.startsWith("\uFEFF") ? input.slice(1) : input;
-  if (!content.startsWith("---\n") && !content.startsWith("---\r\n")) {
+  // Normalise CRLF so files authored on Windows parse like LF files; the
+  // closing fence may also be the last line of the file with no newline after
+  // it (a rule or skill with an empty body).
+  const content = (input.startsWith("\uFEFF") ? input.slice(1) : input).replace(
+    /\r\n/g,
+    "\n",
+  );
+  if (!content.startsWith("---\n")) {
     return { data: {}, body: content };
   }
 
-  const endIndex = content.indexOf("\n---\n", 4);
-  if (endIndex === -1) {
+  let endIndex = content.indexOf("\n---\n", 4);
+  let body: string;
+  if (endIndex !== -1) {
+    body = content.slice(endIndex + 5);
+  } else if (content.endsWith("\n---")) {
+    endIndex = content.length - 4;
+    body = "";
+  } else {
     return { data: {}, body: content };
   }
 
   const frontmatter = content.slice(4, endIndex);
-  const body = content.slice(endIndex + 5);
   const data: Record<string, unknown> = {};
-  let currentArrayKey: string | null = null;
-  let currentObjectKey: string | null = null;
-  const currentObject: Record<string, unknown> = {};
+  const lines = frontmatter.split("\n");
 
-  for (const rawLine of frontmatter.split(/\r?\n/)) {
+  for (let i = 0; i < lines.length; i++) {
+    const rawLine = lines[i];
     if (!rawLine.trim()) continue;
-
-    if (currentObjectKey) {
-      const subMatch = rawLine.match(/^\s{2,}(\w+):\s*(.+)$/);
-      if (subMatch) {
-        currentObject[subMatch[1]] = subMatch[2].replace(/^["']|["']$/g, "");
-        continue;
-      }
-      data[currentObjectKey] = { ...currentObject };
-      currentObjectKey = null;
-      for (const k of Object.keys(currentObject)) delete currentObject[k];
-    }
-
-    if (currentArrayKey && rawLine.match(/^\s+-\s+/)) {
-      const value = rawLine.replace(/^\s+-\s+/, "").replace(/^["']|["']$/g, "");
-      (data[currentArrayKey] as string[]).push(value);
-      continue;
-    }
-
-    const arrayKeyMatch = rawLine.match(/^([A-Za-z_][A-Za-z0-9_-]*):\s*$/);
-    if (arrayKeyMatch) {
-      currentArrayKey = arrayKeyMatch[1];
-      data[currentArrayKey] = [];
-      continue;
-    }
 
     const kvMatch = rawLine.match(/^([A-Za-z_][A-Za-z0-9_-]*):\s+(.+)$/);
     if (kvMatch) {
-      currentArrayKey = null;
       data[kvMatch[1]] = kvMatch[2].replace(/^["']|["']$/g, "");
       continue;
     }
 
-    const objectKeyMatch = rawLine.match(/^([A-Za-z_][A-Za-z0-9_-]*):\s*$/);
-    if (objectKeyMatch && !currentArrayKey) {
-      currentObjectKey = objectKeyMatch[1];
-    }
-  }
+    // `key:` with nothing after it opens a block; the first indented line
+    // decides whether it is a list (`  - item`) or a mapping (`  sub: value`).
+    const blockKeyMatch = rawLine.match(/^([A-Za-z_][A-Za-z0-9_-]*):\s*$/);
+    if (!blockKeyMatch) continue;
+    const key = blockKeyMatch[1];
 
-  if (currentObjectKey) {
-    data[currentObjectKey] = { ...currentObject };
+    const items: string[] = [];
+    const mapping: Record<string, string> = {};
+    let isMapping = false;
+    while (i + 1 < lines.length) {
+      const next = lines[i + 1];
+      if (!next.trim()) {
+        i++;
+        continue;
+      }
+      const itemMatch = next.match(/^\s+-\s+(.+)$/);
+      const subMatch = next.match(/^\s{2,}(\w+):\s*(.+)$/);
+      if (itemMatch && !isMapping) {
+        items.push(itemMatch[1].replace(/^["']|["']$/g, ""));
+      } else if (subMatch && items.length === 0) {
+        isMapping = true;
+        mapping[subMatch[1]] = subMatch[2].replace(/^["']|["']$/g, "");
+      } else {
+        break;
+      }
+      i++;
+    }
+    data[key] = isMapping ? mapping : items;
   }
 
   return { data, body };
@@ -138,6 +143,24 @@ export function githubAuthHeaders(): Record<string, string> {
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Normalize a sub-plugin dir to `a/b/` form: no leading `./` or `/`, exactly
+ * one trailing `/`. Marketplace manifests commonly write `./plugins/foo`.
+ */
+function normalizeSubPluginDir(source: string): string {
+  const trimmed = source.replace(/^(?:\.\/)+/, "").replace(/^\/+|\/+$/g, "");
+  return trimmed ? `${trimmed}/` : "";
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/** Match tree paths under `prefix` (a literal dir) followed by `pattern` (a regex). */
+function pathUnder(prefix: string, pattern: string): RegExp {
+  return new RegExp(`^${escapeRegExp(prefix)}${pattern}`);
+}
 
 /**
  * Fetch with bounded retry on GitHub rate-limit (429 / 403 + retry-after).
@@ -161,19 +184,30 @@ export async function fetchWithRateLimit(
 
     if (res.status !== 429 && res.status !== 403) return res;
 
-    // Distinguish "rate-limited" 403 from "forbidden" 403 by checking the
-    // X-RateLimit-Remaining header. A real auth/permission 403 has remaining > 0.
+    const retryAfterHeader = res.headers.get("retry-after");
+    const retryAfter = Number(retryAfterHeader ?? "");
     const remaining = Number(res.headers.get("x-ratelimit-remaining") ?? "");
-    if (res.status === 403 && Number.isFinite(remaining) && remaining > 0) {
+
+    // Distinguish "rate-limited" 403 from "forbidden" 403. A primary-limit 403
+    // has remaining === 0; a secondary-limit 403 carries a retry-after header
+    // while remaining can still be > 0. Only a 403 with budget left and no
+    // retry-after is a real auth/permission answer.
+    if (
+      res.status === 403 &&
+      retryAfterHeader === null &&
+      Number.isFinite(remaining) &&
+      remaining > 0
+    ) {
       return res;
     }
 
-    const retryAfter = Number(res.headers.get("retry-after") ?? "");
     const reset = Number(res.headers.get("x-ratelimit-reset") ?? "0") * 1000;
     let waitMs =
       Number.isFinite(retryAfter) && retryAfter > 0
         ? retryAfter * 1000
-        : Math.max(reset - Date.now(), 1000);
+        : remaining === 0
+          ? Math.max(reset - Date.now(), 1000)
+          : 60_000;
     waitMs = Math.min(waitMs, maxWaitMs - totalWait);
 
     if (waitMs <= 0 || attempt === maxAttempts) return res;
@@ -194,12 +228,24 @@ export async function fetchWithRateLimit(
  */
 export type FetchOptions = { maxWaitMs?: number };
 
+/**
+ * Raw-content URL for a repo path. Tree paths arrive unencoded, so `#`, `?`,
+ * and `%` must be segment-encoded while keeping `/` separators.
+ */
+function rawGitHubUrl(owner: string, repo: string, path: string): string {
+  const encodedPath = path
+    .split("/")
+    .map((segment) => encodeURIComponent(segment))
+    .join("/");
+  return `https://raw.githubusercontent.com/${owner}/${repo}/HEAD/${encodedPath}`;
+}
+
 async function fetchGitHubFile(
   owner: string,
   repo: string,
   path: string,
 ): Promise<string | null> {
-  const url = `https://raw.githubusercontent.com/${owner}/${repo}/HEAD/${path}`;
+  const url = rawGitHubUrl(owner, repo, path);
   try {
     const res = await fetch(url, { cache: "no-store" });
     if (!res.ok) return null;
@@ -471,7 +517,8 @@ export async function parseGitHubPlugin(
       if (entry && typeof entry === "object") {
         const source = (entry as Record<string, unknown>).source;
         if (typeof source === "string" && source && !source.includes("..")) {
-          subPluginDirs.add(`${source.replace(/^\/+|\/+$/g, "")}/`);
+          const dir = normalizeSubPluginDir(source);
+          if (dir) subPluginDirs.add(dir);
         }
       }
     }
@@ -511,14 +558,17 @@ export async function parseGitHubPlugin(
   }
 
   const components: ParsedComponent[] = [];
+  // Track which sub-plugin dir each component came from ("" for the repo root)
+  // so colliding slugs across sub-plugins can be disambiguated instead of dropped.
+  const prefixOf = new Map<ParsedComponent, string>();
 
   const prefixes = ["", ...subPluginDirs];
 
   for (const prefix of prefixes) {
+    const firstIndex = components.length;
     const ruleFiles = tree.filter(
       (f) =>
-        f.type === "blob" &&
-        new RegExp(`^${prefix}rules/.*\\.mdc$`).test(f.path),
+        f.type === "blob" && pathUnder(prefix, "rules/.*\\.mdc$").test(f.path),
     );
     for (const rf of ruleFiles) {
       const raw = await fetchGitHubFile(owner, repo, rf.path);
@@ -581,8 +631,7 @@ export async function parseGitHubPlugin(
 
     const agentFiles = tree.filter(
       (f) =>
-        f.type === "blob" &&
-        new RegExp(`^${prefix}agents/.*\\.md$`).test(f.path),
+        f.type === "blob" && pathUnder(prefix, "agents/.*\\.md$").test(f.path),
     );
     for (const af of agentFiles) {
       const raw = await fetchGitHubFile(owner, repo, af.path);
@@ -603,7 +652,7 @@ export async function parseGitHubPlugin(
     const skillFiles = tree.filter(
       (f) =>
         f.type === "blob" &&
-        new RegExp(`^${prefix}skills/[^/]+/SKILL\\.md$`).test(f.path),
+        pathUnder(prefix, "skills/[^/]+/SKILL\\.md$").test(f.path),
     );
     for (const sf of skillFiles) {
       const raw = await fetchGitHubFile(owner, repo, sf.path);
@@ -625,7 +674,7 @@ export async function parseGitHubPlugin(
     const commandFiles = tree.filter(
       (f) =>
         f.type === "blob" &&
-        new RegExp(`^${prefix}commands/.*\\.md$`).test(f.path),
+        pathUnder(prefix, "commands/.*\\.md$").test(f.path),
     );
     for (const cf of commandFiles) {
       const raw = await fetchGitHubFile(owner, repo, cf.path);
@@ -682,15 +731,26 @@ export async function parseGitHubPlugin(
         // ignore
       }
     }
+
+    for (const c of components.slice(firstIndex)) prefixOf.set(c, prefix);
   }
 
+  // Two sub-plugins can ship components with the same file or directory name
+  // (e.g. `skills/setup/SKILL.md`). Keep the first slug as-is and prefix later
+  // sub-plugin collisions with their directory name before dropping true dupes.
   const seen = new Set<string>();
-  const deduped = components.filter((c) => {
-    const key = `${c.type}:${c.slug}`;
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
+  const deduped: ParsedComponent[] = [];
+  for (const c of components) {
+    let slug = c.slug;
+    if (seen.has(`${c.type}:${slug}`)) {
+      const prefix = prefixOf.get(c) ?? "";
+      if (!prefix) continue;
+      slug = slugify(`${prefix} ${c.slug}`);
+      if (seen.has(`${c.type}:${slug}`)) continue;
+    }
+    seen.add(`${c.type}:${slug}`);
+    deduped.push(slug === c.slug ? c : { ...c, slug });
+  }
 
   if (deduped.length === 0) {
     const scannedPrefixes = prefixes
@@ -723,7 +783,7 @@ export async function parseGitHubPlugin(
         logo = manifest.logo;
       }
     } catch {
-      logo = `https://raw.githubusercontent.com/${owner}/${repo}/HEAD/${manifest.logo.replace(/^\.?\//, "")}`;
+      logo = rawGitHubUrl(owner, repo, manifest.logo.replace(/^\.?\//, ""));
     }
   }
 
