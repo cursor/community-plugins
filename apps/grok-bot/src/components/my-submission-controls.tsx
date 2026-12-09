@@ -7,6 +7,7 @@ import {
   refreshMyApp,
   refreshMyBot,
   removeMyBot,
+  updateDisplayName,
 } from "@/actions/my-submissions";
 import type { RefreshAppOutcome } from "@/lib/app-owner";
 import type { RefreshOutcome } from "@/lib/refresh-bot";
@@ -275,5 +276,107 @@ export function CreditChoice({
       )}
       {note && <span role="status">{note}</span>}
     </div>
+  );
+}
+
+/**
+ * Inline control on Your submissions letting a member update their profile
+ * display name without leaving Grok Bot Directory.
+ */
+export function DisplayNameControl({ currentName }: { currentName: string }) {
+  const router = useRouter();
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(currentName);
+  const [busy, start] = useTransition();
+  const [note, setNote] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  if (!editing) {
+    return (
+      <div className="display-name-row" data-testid="display-name-control">
+        <span>
+          Display name: <b>{currentName}</b>
+        </span>
+        <button
+          type="button"
+          className="btn btn-gray btn-sm"
+          data-testid="edit-display-name"
+          onClick={() => {
+            setDraft(currentName);
+            setNote(null);
+            setError(null);
+            setEditing(true);
+          }}
+        >
+          Change
+        </button>
+        {note && <span role="status">{note}</span>}
+      </div>
+    );
+  }
+
+  return (
+    <form
+      className="display-name-row display-name-form"
+      data-testid="display-name-form"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const trimmed = draft.trim();
+        if (trimmed.length < 2 || trimmed.length > 50) {
+          setError("Use 2 to 50 characters.");
+          return;
+        }
+        setError(null);
+        start(async () => {
+          const result = await updateDisplayName(trimmed).catch(() => null);
+          if (!result?.ok) {
+            setError(
+              result?.error === "invalid"
+                ? "Use 2 to 50 characters."
+                : "That didn’t work. Try again.",
+            );
+            return;
+          }
+          setEditing(false);
+          setNote("Saved.");
+          router.refresh();
+        });
+      }}
+    >
+      <label className="sr-only" htmlFor="display-name-input">
+        Display name
+      </label>
+      <input
+        id="display-name-input"
+        type="text"
+        className="display-name-input"
+        data-testid="display-name-input"
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        minLength={2}
+        maxLength={50}
+        required
+        disabled={busy}
+      />
+      <button type="submit" className="btn btn-sm" disabled={busy}>
+        {busy ? "Saving…" : "Save"}
+      </button>
+      <button
+        type="button"
+        className="btn btn-gray btn-sm"
+        disabled={busy}
+        onClick={() => {
+          setEditing(false);
+          setError(null);
+        }}
+      >
+        Cancel
+      </button>
+      {error && (
+        <span className="display-name-error" role="alert">
+          {error}
+        </span>
+      )}
+    </form>
   );
 }

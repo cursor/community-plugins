@@ -18,6 +18,13 @@ export type Update = {
 
 export const UPDATES: Update[] = [
   {
+    id: "edit-display-name",
+    date: "2026-12-09",
+    title: "Edit your display name",
+    body: "Change how your name appears on your profile and submissions anytime from Your submissions.",
+    link: { href: "/my-bots", label: "Your submissions" },
+  },
+  {
     id: "claim-apps",
     date: "2026-11-23",
     title: "Claim your app",

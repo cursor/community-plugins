@@ -5,6 +5,7 @@ import { CardBot, SceneBot } from "@/components/bot-art";
 import { CopyLink } from "@/components/copy-link";
 import {
   CreditChoice,
+  DisplayNameControl,
   RefreshApp,
   RefreshBot,
   RemoveBot,
@@ -113,6 +114,7 @@ export default async function MyBotsPage({ searchParams }: Props) {
           </Link>
         </div>
       </div>
+      <DisplayNameControl currentName={viewer.name} />
       {credited.length > 0 && (
         <CreditChoice cardName={cardName ?? null} profileName={viewer.name} />
       )}
