@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { userProfilePath } from "@/lib/user-slug";
 import { formatCount } from "@/lib/utils";
 import { AmbassadorBadge } from "../ambassador-badge";
 import { EditProfileModal } from "../modals/edit-profile-modal";
@@ -58,12 +59,12 @@ export function ProfileHeader({
           ) : null}
         </div>
         <div className="flex flex-wrap gap-4 pt-1 md:gap-5">
-          <Link href={`/u/${slug}/following`}>
+          <Link href={userProfilePath(slug, "following")}>
             <span className="text-sm text-muted-foreground transition-colors hover:text-foreground">
               {formatCount(following_count)} Following
             </span>
           </Link>
-          <Link href={`/u/${slug}/followers`}>
+          <Link href={userProfilePath(slug, "followers")}>
             <span className="text-sm text-muted-foreground transition-colors hover:text-foreground">
               {formatCount(followers_count)} Followers
             </span>

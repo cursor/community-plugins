@@ -8,6 +8,7 @@ import { useTheme } from "next-themes";
 import { parseAsBoolean, useQueryStates } from "nuqs";
 import { useEffect, useState } from "react";
 import { getViewerAction } from "@/actions/get-viewer";
+import { userProfilePath } from "@/lib/user-slug";
 import { createClient } from "@/utils/supabase/client";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { Button } from "./ui/button";
@@ -63,6 +64,15 @@ export function UserMenu() {
     }
   }, [pathname]);
 
+  useEffect(() => {
+    const refresh = async () => {
+      const result = await getViewerAction();
+      setUser(result?.data?.user ?? null);
+    };
+    window.addEventListener("viewer-updated", refresh);
+    return () => window.removeEventListener("viewer-updated", refresh);
+  }, []);
+
   const handleSignOut = async () => {
     await supabase.auth.signOut();
     setUser(null);
@@ -101,7 +111,7 @@ export function UserMenu() {
               sideOffset={8}
             >
               <DropdownMenuItem asChild>
-                <Link href={`/u/${user?.slug}`}>Profile</Link>
+                <Link href={userProfilePath(user.slug)}>Profile</Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild>
                 <button

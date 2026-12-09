@@ -4,6 +4,7 @@ import { useAction } from "next-safe-action/hooks";
 import { useEffect, useState } from "react";
 import { getFollowStatusAction } from "@/actions/get-follow-status";
 import { toggleFollowAction } from "@/actions/toggle-follow-action";
+import { userProfilePath } from "@/lib/user-slug";
 import { isAuthenticated as isAuthenticatedClient } from "@/utils/supabase/client-session";
 import { SignInModal } from "../modals/sign-in-modal";
 import { Button } from "../ui/button";
@@ -71,7 +72,7 @@ export function FollowButton({ slug, id }: Props) {
         {isFollowing ? "Following" : "Follow"}
       </Button>
       <SignInModal
-        redirectTo={`/u/${slug}`}
+        redirectTo={userProfilePath(slug)}
         isOpen={isSignInModalOpen}
         setIsOpen={setIsSignInModalOpen}
       />

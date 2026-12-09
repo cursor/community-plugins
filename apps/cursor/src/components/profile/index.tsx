@@ -1,6 +1,7 @@
 import { format } from "date-fns";
 import { Suspense } from "react";
 import { getUserProfile } from "@/data/queries";
+import { decodeRouteParam } from "@/lib/user-slug";
 import { getSession } from "@/utils/supabase/auth";
 import { ProfileCompanies } from "./profile-companies";
 import { ProfileContent } from "./profile-content";
@@ -16,11 +17,18 @@ export async function Profile({
   slug: string;
   isProfilePage?: boolean;
 }) {
+  const decodedSlug = decodeRouteParam(slug);
   const session = await getSession();
-  const { data } = await getUserProfile(
-    slug,
+  let { data } = await getUserProfile(
+    decodedSlug,
     isProfilePage ? session?.user?.id : undefined,
   );
+
+  // Owners who set their profile to private should still be able to open and
+  // edit their own `/u/<slug>` page.
+  if (!data && !isProfilePage && session?.user?.id) {
+    ({ data } = await getUserProfile(decodedSlug, session.user.id));
+  }
 
   const isOwner = session?.user?.id === data?.id;
 

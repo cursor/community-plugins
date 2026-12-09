@@ -1,6 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { getUserProfile } from "@/data/queries";
 import { loadOgImage, OG, OGLayout, ogResponse, renderOGBytes } from "@/lib/og";
+import { decodeRouteParam, userCacheTag } from "@/lib/user-slug";
 import { sharpXPhoto } from "@/lib/x-photo";
 
 export const alt = "User Profile";
@@ -10,7 +11,7 @@ export const contentType = "image/png";
 async function renderImage(slug: string) {
   "use cache";
   cacheLife("days");
-  cacheTag("users", `user-${slug}`);
+  cacheTag("users", userCacheTag(slug));
 
   const { data } = await getUserProfile(slug);
 
@@ -145,5 +146,5 @@ export default async function Image({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  return ogResponse(await renderImage(slug));
+  return ogResponse(await renderImage(decodeRouteParam(slug)));
 }

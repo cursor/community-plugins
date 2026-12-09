@@ -45,13 +45,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly" as const,
       priority: 0.6,
     })),
-    ...creators.map((creator) => ({
-      url: `${base}${creatorPath(creator.handle)}`,
-      ...(creator.updatedAt
-        ? { lastModified: new Date(creator.updatedAt) }
-        : {}),
-      changeFrequency: "weekly" as const,
-      priority: 0.5,
-    })),
+    ...creators
+      .filter((creator) => !creator.handle.includes("/"))
+      .map((creator) => ({
+        url: `${base}${creatorPath(creator.handle)}`,
+        ...(creator.updatedAt
+          ? { lastModified: new Date(creator.updatedAt) }
+          : {}),
+        changeFrequency: "weekly" as const,
+        priority: 0.5,
+      })),
   ];
 }

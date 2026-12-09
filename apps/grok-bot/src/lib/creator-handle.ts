@@ -19,7 +19,16 @@ export function creatorHandle(member: {
   return member.x_handle ?? member.slug;
 }
 
-export const creatorPath = (handle: string) => `/u/${handle}`;
+export const creatorPath = (handle: string) =>
+  `/u/${encodeURIComponent(handle)}`;
+
+export function decodeHandle(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
 
 export const isXHandle = (value: string) => X_HANDLE.test(value);
 

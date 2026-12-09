@@ -27,6 +27,7 @@
 
 import type { PluginRow } from "@directories/plugins/types";
 import { cacheLife, cacheTag } from "next/cache";
+import { decodeRouteParam, userCacheTag } from "@/lib/user-slug";
 import { createClient } from "@/utils/supabase/admin-client";
 import { fetchAllPages } from "@/utils/supabase/pagination";
 
@@ -69,15 +70,16 @@ async function fetchUserProfile(slug: string, userId?: string) {
 async function getPublicUserProfile(slug: string) {
   "use cache";
   cacheLife("hours");
-  cacheTag("users", `user-${slug}`);
+  cacheTag("users", userCacheTag(slug));
   return fetchUserProfile(slug);
 }
 
 export async function getUserProfile(slug: string, userId?: string) {
+  const decoded = decodeRouteParam(slug);
   // Owner reads (settings, own-profile views) must be fresh and include
   // private fields, so only the public variant is cached.
-  if (userId) return fetchUserProfile(slug, userId);
-  return getPublicUserProfile(slug);
+  if (userId) return fetchUserProfile(decoded, userId);
+  return getPublicUserProfile(decoded);
 }
 
 export async function getUserFollowers(id: string) {
@@ -129,14 +131,15 @@ async function fetchCompanyProfile(slug: string, userId?: string) {
 async function getPublicCompanyProfile(slug: string) {
   "use cache";
   cacheLife("hours");
-  cacheTag("companies", `company-${slug}`);
+  cacheTag("companies", `company-${encodeURIComponent(slug)}`);
   return fetchCompanyProfile(slug);
 }
 
 export async function getCompanyProfile(slug: string, userId?: string) {
+  const decoded = decodeRouteParam(slug);
   // Owner reads stay uncached so edits are immediately visible.
-  if (userId) return fetchCompanyProfile(slug, userId);
-  return getPublicCompanyProfile(slug);
+  if (userId) return fetchCompanyProfile(decoded, userId);
+  return getPublicCompanyProfile(decoded);
 }
 
 export async function getUserCompanies(userId: string) {
