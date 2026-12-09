@@ -11,6 +11,7 @@ import {
   refreshApp,
 } from "@/lib/app-owner";
 import { getViewer } from "@/lib/auth";
+import { creatorPath } from "@/lib/creator-handle";
 import { CREDIT_CHANGED, cardAuthor } from "@/lib/credit";
 import { expireListings } from "@/lib/data-cache";
 import { getPublicTemplate } from "@/lib/grok-bot-api";
@@ -165,6 +166,45 @@ export async function claimMyApp(appId: string): Promise<ClaimAppResult> {
     ok: true,
     outcome: await claimApp(appId, { id: viewer.id, github: viewer.github }),
   };
+}
+
+export type UpdateDisplayNameResult =
+  | { ok: true; name: string }
+  | { ok: false; error: "signed_out" | "invalid" };
+
+const displayNameSchema = z.string().trim().min(2).max(50);
+
+/**
+ * Updates the signed-in member's profile display name (`public.users.name`),
+ * which is shown on their public profile and any bots or apps credited to it.
+ */
+export async function updateDisplayName(
+  rawName: string,
+): Promise<UpdateDisplayNameResult> {
+  const viewer = await getViewer();
+  if (!viewer) return { ok: false, error: "signed_out" };
+  const parsed = displayNameSchema.safeParse(rawName);
+  if (!parsed.success) return { ok: false, error: "invalid" };
+  const name = parsed.data;
+  if (name === viewer.name) return { ok: true, name };
+
+  const admin = await createAdminClient();
+  const { error } = await admin
+    .from("users")
+    .update({ name })
+    .eq("id", viewer.id);
+  if (error) throw error;
+
+  expireListings("profiles");
+  expireListings("bots");
+  expireListings("apps");
+  revalidatePath("/");
+  revalidatePath("/my-bots");
+  if (viewer.slug) revalidatePath(creatorPath(viewer.slug));
+  if (viewer.account?.startsWith("@")) {
+    revalidatePath(creatorPath(viewer.account.slice(1)));
+  }
+  return { ok: true, name };
 }
 
 type OwnBot = {

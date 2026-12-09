@@ -1202,21 +1202,40 @@ img {
   text-underline-offset: 2px;
 }
 /* Which name the member's bots are credited to. */
-.credit-choice {
+.credit-choice,
+.display-name-row {
   display: flex;
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-  margin: 0 0 20px;
+  margin: 0 0 12px;
   padding: 12px 14px;
   border-radius: 14px;
   background: var(--card);
   font-size: 14px;
   color: var(--muted);
 }
-.credit-choice b {
+.credit-choice {
+  margin-bottom: 20px;
+}
+.credit-choice b,
+.display-name-row b {
   font-weight: 500;
   color: var(--fg);
+}
+.display-name-input {
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  min-width: 180px;
+}
+.display-name-error {
+  color: var(--danger, #c62828);
+  font-size: 13px;
 }
 .subs-empty {
   text-align: center;
