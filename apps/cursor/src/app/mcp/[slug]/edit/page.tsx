@@ -12,6 +12,7 @@ type Params = Promise<{ slug: string }>;
 export const metadata: Metadata = {
   title: "Edit MCP",
   description: "Edit your MCP server on Grok Build Directory.",
+  robots: { index: false },
 };
 
 /**

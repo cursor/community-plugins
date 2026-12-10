@@ -7,16 +7,10 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      // Account, submission, admin, auth and API routes have nothing to index.
-      disallow: [
-        "/admin/",
-        "/api/",
-        "/auth/",
-        "/oauth/",
-        "/login",
-        "/plugins/new",
-        "/mcp/new",
-      ],
+      // Admin, auth, OAuth, and API routes have nothing to index.
+      // /login and /plugins/new stay crawlable so Google can see their
+      // <meta name="robots" content="noindex"> tag and drop them from search.
+      disallow: ["/admin/", "/api/", "/auth/", "/oauth/", "/mcp/new"],
     },
     sitemap: `${BASE_URL}/sitemap.xml`,
   };

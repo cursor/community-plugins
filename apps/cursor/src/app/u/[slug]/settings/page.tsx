@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { NotificationSettings } from "@/components/profile/notification-settings";
@@ -5,6 +6,11 @@ import { ProfileTop } from "@/components/profile/profile-top";
 import { getUserProfile } from "@/data/queries";
 import { decodeRouteParam, userProfilePath } from "@/lib/user-slug";
 import { getSession } from "@/utils/supabase/auth";
+
+export const metadata: Metadata = {
+  title: "Settings",
+  robots: { index: false },
+};
 
 type Params = Promise<{ slug: string }>;
 

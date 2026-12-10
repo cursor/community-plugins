@@ -23,6 +23,14 @@ const nextConfig = {
           { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
         ],
       },
+      {
+        source: "/login",
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+      },
+      {
+        source: "/plugins/new",
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+      },
     ];
   },
   redirects: async () => {
@@ -113,16 +121,6 @@ const nextConfig = {
       {
         source: "/companies/:slug",
         destination: "/c/:slug",
-        permanent: true,
-      },
-      {
-        source: "/jobs",
-        destination: "https://cursor.com/careers",
-        permanent: true,
-      },
-      {
-        source: "/jobs/:path*",
-        destination: "https://cursor.com/careers",
         permanent: true,
       },
       {

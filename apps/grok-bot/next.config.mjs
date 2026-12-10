@@ -18,6 +18,17 @@ const nextConfig = {
     "/u/[handle]/opengraph-image": ["./public/bots/**", "./public/brand/**"],
     "/apps/[slug]/opengraph-image": ["./public/brand/**"],
   },
+  async headers() {
+    // Emit X-Robots-Tag: noindex on auth-gated pages too so signed-out 307
+    // redirects (/submit, /submit?kind=app, /my-bots) carry noindex even
+    // before following to /login.
+    const noindex = [{ key: "X-Robots-Tag", value: "noindex" }];
+    return [
+      { source: "/login", headers: noindex },
+      { source: "/submit", headers: noindex },
+      { source: "/my-bots", headers: noindex },
+    ];
+  },
   async redirects() {
     return [
       // Profiles were at /creators/<handle> for their first hours.

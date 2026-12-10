@@ -4,6 +4,9 @@ import { MembersPageContent } from "@/components/members/members-page-content";
 export const metadata: Metadata = {
   title: "Ambassadors",
   description: "Build Ambassadors helping the community build with Grok Build.",
+  alternates: {
+    canonical: "/members/ambassadors",
+  },
   openGraph: {
     title: "Ambassadors | Grok Build Directory",
     description:

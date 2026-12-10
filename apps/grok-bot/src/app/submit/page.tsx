@@ -6,7 +6,11 @@ import { Segmented } from "@/components/segmented";
 import { SubmitForm } from "@/components/submit-form";
 import { requireViewer } from "@/lib/auth";
 
-export const metadata: Metadata = { title: "Submit" };
+export const metadata: Metadata = {
+  title: "Submit",
+  alternates: { canonical: "/submit" },
+  robots: { index: false },
+};
 
 type Props = { searchParams: Promise<{ link?: string; kind?: string }> };
 
