@@ -13,6 +13,7 @@ import { AdminPluginsTabs } from "./admin-plugins-tabs";
 
 export const metadata: Metadata = {
   title: "Review Plugins | Admin",
+  robots: { index: false },
 };
 
 /**

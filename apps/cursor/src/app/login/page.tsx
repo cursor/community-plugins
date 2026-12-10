@@ -7,6 +7,12 @@ export const metadata: Metadata = {
   title: "Sign in",
   description:
     "Sign in to Grok Build Directory to submit plugins, star your favorites, and connect with the community.",
+  alternates: {
+    canonical: "/login",
+  },
+  robots: {
+    index: false,
+  },
   openGraph: {
     title: "Sign in | Grok Build Directory",
     description:

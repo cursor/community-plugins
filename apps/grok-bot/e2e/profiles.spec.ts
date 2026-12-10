@@ -254,15 +254,19 @@ test.describe("profiles", () => {
     expect((await request.get(`/u/${slug}`)).status()).toBe(404);
   });
 
-  test("is in the sitemap and unfurls with a preview", async ({
+  test("is excluded from the sitemap, carries noindex, and unfurls with a preview", async ({
     page,
     request,
   }) => {
     const { slug } = await profileOf();
     const xml = await (await request.get("/sitemap.xml")).text();
-    expect(xml).toContain(`/u/${slug}</loc>`);
+    expect(xml).not.toContain(`/u/${slug}</loc>`);
 
     await page.goto(`/u/${slug}`);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      "content",
+      /noindex/,
+    );
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
       "content",
       /Local Dev/,

@@ -25,7 +25,11 @@ import { formatRelativeDate } from "@/lib/format";
 import { shareUrl } from "@/lib/share-link";
 import { listed, otherProviders, type Provider } from "@/lib/sign-in-providers";
 
-export const metadata: Metadata = { title: "Your submissions" };
+export const metadata: Metadata = {
+  title: "Your submissions",
+  alternates: { canonical: "/my-bots" },
+  robots: { index: false },
+};
 export const dynamic = "force-dynamic";
 
 const STATUS: Record<BotStatus, { label: string; cls: string }> = {

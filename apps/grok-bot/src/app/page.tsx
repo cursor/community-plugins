@@ -23,7 +23,9 @@ const APPS_DESCRIPTION =
 export async function generateMetadata({
   searchParams,
 }: Props): Promise<Metadata> {
-  if ((await searchParams).tab !== "apps") return {};
+  if ((await searchParams).tab !== "apps") {
+    return { alternates: { canonical: "/" } };
+  }
   const image = {
     url: "/og/apps",
     ...OG_SIZE,

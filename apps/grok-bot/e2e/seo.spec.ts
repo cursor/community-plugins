@@ -8,15 +8,29 @@ function pngSize(body: Buffer) {
 }
 
 test.describe("seo", () => {
-  test("robots.txt keeps private pages out and points at the sitemap", async ({
+  test("robots.txt keeps private routes out while letting noindex pages crawl", async ({
     request,
   }) => {
     const res = await request.get("/robots.txt");
     expect(res.ok()).toBe(true);
     const text = await res.text();
-    for (const path of ["/admin", "/my-bots", "/submit", "/api/"])
+    for (const path of ["/admin", "/auth/", "/api/"])
       expect(text).toContain(`Disallow: ${path}`);
+    for (const path of ["/login", "/submit", "/my-bots"])
+      expect(text).not.toContain(`Disallow: ${path}`);
     expect(text).toMatch(/Sitemap: .*\/sitemap\.xml/);
+  });
+
+  test("login carries noindex and its own canonical", async ({ page }) => {
+    await page.goto("/login?next=%2Fmy-bots");
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      "content",
+      /noindex/,
+    );
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      /\/login$/,
+    );
   });
 
   test("sitemap lists listed bots only", async ({ request }) => {

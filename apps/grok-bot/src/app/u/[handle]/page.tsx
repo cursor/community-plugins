@@ -23,7 +23,12 @@ async function handleIn(params: Props["params"]): Promise<string> {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const profile = await getCreatorProfile(await handleIn(params));
-  if (!profile) return { title: "Profile not found" };
+  if (!profile) {
+    return {
+      title: "Profile not found",
+      robots: { index: false, follow: true },
+    };
+  }
   const { creator, bots, apps } = profile;
   const title = creator.xHandle
     ? `${creator.name} (@${creator.xHandle})`
@@ -32,6 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description,
+    robots: { index: false, follow: true },
     openGraph: {
       type: "profile",
       title: `${title} · Grok Bot Directory`,

@@ -1,22 +1,19 @@
 import type { MetadataRoute } from "next";
 import { listApps } from "@/data/apps";
 import { listListedBots } from "@/data/bots";
-import { listCreators } from "@/data/creators";
 import { APP_CATEGORIES, appCategorySlug } from "@/lib/app-categories";
 import { CATEGORIES } from "@/lib/categories";
-import { creatorPath } from "@/lib/creator-handle";
 import { siteUrl } from "@/lib/og";
 
-// The home page, the Apps tab, every listed bot and app, and the profile of
-// every creator who has one listed.
+// The home page, the Apps tab, category pages, and every listed bot and app.
+// Creator profile pages (/u/*) carry noindex and stay out of the sitemap.
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
-  const [bots, apps, creators] = await Promise.all([
+  const [bots, apps] = await Promise.all([
     listListedBots().catch(() => []),
     listApps().catch(() => []),
-    listCreators().catch(() => []),
   ]);
   return [
     { url: base, changeFrequency: "daily", priority: 1 },
@@ -45,15 +42,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly" as const,
       priority: 0.6,
     })),
-    ...creators
-      .filter((creator) => !creator.handle.includes("/"))
-      .map((creator) => ({
-        url: `${base}${creatorPath(creator.handle)}`,
-        ...(creator.updatedAt
-          ? { lastModified: new Date(creator.updatedAt) }
-          : {}),
-        changeFrequency: "weekly" as const,
-        priority: 0.5,
-      })),
   ];
 }

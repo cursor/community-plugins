@@ -8,7 +8,11 @@ import { devLoginEnabled } from "@/lib/dev-login";
 import { readLastSignIn } from "@/lib/last-sign-in";
 import { safeNextPath } from "@/lib/safe-next";
 
-export const metadata: Metadata = { title: "Sign in" };
+export const metadata: Metadata = {
+  title: "Sign in",
+  alternates: { canonical: "/login" },
+  robots: { index: false },
+};
 
 const COPY: [prefix: string, copy: string][] = [
   ["/submit", "Sign in to submit your bot. You’ll come right back here."],

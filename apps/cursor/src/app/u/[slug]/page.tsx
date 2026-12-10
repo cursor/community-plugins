@@ -1,25 +1,36 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Profile } from "@/components/profile";
 import { ProfileSkeleton } from "@/components/profile/profile-skeleton";
 import { getUserProfile } from "@/data/queries";
-import { decodeRouteParam } from "@/lib/user-slug";
+import { decodeRouteParam, userProfilePath } from "@/lib/user-slug";
 
 type Params = Promise<{ slug: string }>;
 
-export async function generateMetadata({ params }: { params: Params }) {
+export async function generateMetadata({
+  params,
+}: {
+  params: Params;
+}): Promise<Metadata> {
   const { slug } = await params;
   const decoded = decodeRouteParam(slug);
 
   const { data } = await getUserProfile(decoded);
 
   if (!data) {
-    return { title: "User not found" };
+    return {
+      title: "User not found",
+      robots: { index: false },
+    };
   }
 
   const title = `${data.name}'s Profile | Grok Build Directory`;
   return {
     // The root layout's title template adds the site name.
     title: `${data.name}'s Profile`,
+    alternates: {
+      canonical: userProfilePath(data.slug),
+    },
     openGraph: { title },
     twitter: { title },
   };

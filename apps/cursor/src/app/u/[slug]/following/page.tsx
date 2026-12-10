@@ -14,11 +14,12 @@ export async function generateMetadata({ params }: { params: Params }) {
   const { data } = await getUserProfile(decodeRouteParam(slug));
 
   if (!data) {
-    return { title: "User not found" };
+    return { title: "User not found", robots: { index: false } };
   }
 
   return {
     title: `${data.name}'s Following`,
+    robots: { index: false },
   };
 }
 

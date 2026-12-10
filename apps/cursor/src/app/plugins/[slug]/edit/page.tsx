@@ -12,6 +12,7 @@ type Params = Promise<{ slug: string }>;
 export const metadata: Metadata = {
   title: "Edit Plugin",
   description: "Edit your plugin on Grok Build Directory.",
+  robots: { index: false },
 };
 
 /**
