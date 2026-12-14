@@ -6,7 +6,7 @@ type Params = Promise<{ slug: string }>;
 // Removed top-level sections whose names also happen to match a rule component
 // slug (e.g. a Rails `jobs.mdc` rule). They must 404 rather than redirecting
 // to an unrelated plugin.
-const REMOVED_ROOT_SLUGS = new Set(["jobs"]);
+const REMOVED_ROOT_SLUGS = new Set(["jobs", "events", "board", "learn"]);
 
 export async function generateStaticParams() {
   const { data } = await getRuleRedirectSlugs();

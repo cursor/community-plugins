@@ -123,26 +123,6 @@ const nextConfig = {
         destination: "/c/:slug",
         permanent: true,
       },
-      {
-        source: "/events",
-        destination: "https://cursor.com/community",
-        permanent: true,
-      },
-      {
-        source: "/events/:path*",
-        destination: "https://cursor.com/community",
-        permanent: true,
-      },
-      {
-        source: "/board",
-        destination: "https://forum.cursor.com",
-        permanent: true,
-      },
-      {
-        source: "/board/:path*",
-        destination: "https://forum.cursor.com",
-        permanent: true,
-      },
     ];
   },
   images: {
