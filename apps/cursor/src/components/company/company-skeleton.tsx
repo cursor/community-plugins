@@ -37,26 +37,6 @@ export function CompanySkeleton() {
           </div>
         </div>
       </div>
-
-      {/* Jobs */}
-      <div className="mt-12 border-t border-border pt-6">
-        <Skeleton className="mb-4 h-3 w-10" />
-        <div className="space-y-3">
-          {["job-1", "job-2"].map((key) => (
-            <div
-              key={key}
-              className="flex items-center gap-4 rounded-lg border border-border p-4"
-            >
-              <Skeleton className="size-10 shrink-0 rounded-md" />
-              <div className="flex-1 space-y-2">
-                <Skeleton className="h-4 w-48" />
-                <Skeleton className="h-3 w-32" />
-              </div>
-              <Skeleton className="h-3 w-16" />
-            </div>
-          ))}
-        </div>
-      </div>
     </div>
   );
 }
