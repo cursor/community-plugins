@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { OfficialBadge } from "@/components/plugins/official-badge";
 import { PluginIconFallback } from "@/components/plugins/plugin-icon";
-import { VerifiedBadge } from "@/components/plugins/verified-badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   hasTrendingSignal,
@@ -236,7 +235,6 @@ function ItemRow({
           <span className="truncate text-sm font-medium text-foreground">
             {item.name}
           </span>
-          {item.verified ? <VerifiedBadge size="sm" /> : null}
           {item.official ? <OfficialBadge size="sm" /> : null}
         </div>
         {item.description ? (

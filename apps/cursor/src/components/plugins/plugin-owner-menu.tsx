@@ -2,7 +2,6 @@
 
 import type { PluginRow } from "@directories/plugins/types";
 import {
-  BadgeCheck,
   Eye,
   EyeOff,
   Loader2,
@@ -17,7 +16,6 @@ import { useAction } from "next-safe-action/hooks";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { deletePluginAction } from "@/actions/delete-plugin";
-import { requestPluginVerificationAction } from "@/actions/request-plugin-verification";
 import { rescanOwnPluginAction } from "@/actions/rescan-own-plugin";
 import { togglePluginListingAction } from "@/actions/toggle-plugin-listing";
 import {
@@ -74,23 +72,6 @@ export function PluginOwnerMenu({ plugin }: Props) {
     setActive(plugin.active);
   }, [plugin.active]);
 
-  const requestPending = !!plugin.verification_requested_at;
-
-  const { execute: requestVerification, isExecuting: isRequesting } = useAction(
-    requestPluginVerificationAction,
-    {
-      onSuccess: () => {
-        toast.success("Verification requested. We'll review it shortly.");
-        router.refresh();
-      },
-      onError: ({ error }) => {
-        toast.error(
-          error.serverError ?? "Failed to submit verification request.",
-        );
-      },
-    },
-  );
-
   const { execute: toggleListing, isExecuting: isToggling } = useAction(
     togglePluginListingAction,
     {
@@ -139,8 +120,7 @@ export function PluginOwnerMenu({ plugin }: Props) {
     return null;
   }
 
-  const busy = isRequesting || isToggling || isRescanning || isDeleting;
-  const canVerify = !plugin.verified && !requestPending;
+  const busy = isToggling || isRescanning || isDeleting;
   const canPublish =
     !active && !plugin.permanently_blocked && plugin.scan_status === "safe";
   // Mirrors the server-side gate in rescanOwnPluginAction.
@@ -175,24 +155,6 @@ export function PluginOwnerMenu({ plugin }: Props) {
               Edit
             </Link>
           </DropdownMenuItem>
-
-          {canVerify ? (
-            <DropdownMenuItem
-              className={menuItemClass}
-              disabled={busy}
-              onClick={() => requestVerification({ pluginId: plugin.id })}
-            >
-              <BadgeCheck className="size-4 shrink-0" />
-              Submit for verification
-            </DropdownMenuItem>
-          ) : null}
-
-          {requestPending && !plugin.verified ? (
-            <DropdownMenuItem disabled className={menuItemClass}>
-              <Loader2 className="size-4 shrink-0 animate-spin" />
-              Verification requested
-            </DropdownMenuItem>
-          ) : null}
 
           {active ? (
             <DropdownMenuItem

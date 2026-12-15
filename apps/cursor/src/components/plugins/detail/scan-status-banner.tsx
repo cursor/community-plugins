@@ -44,7 +44,7 @@ export function ScanStatusBanner({
         <span className="text-sm text-muted-foreground">
           {isOwner
             ? "Scanning your plugin… it will appear publicly once the security agent finishes."
-            : "Plugin is being verified."}
+            : "Plugin is being scanned."}
         </span>
       </div>
     );

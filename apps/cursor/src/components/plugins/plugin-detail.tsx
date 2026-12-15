@@ -25,8 +25,6 @@ import { OfficialBadge } from "./official-badge";
 import { PluginAdminPanel } from "./plugin-admin-panel";
 import { PluginOwnerMenu } from "./plugin-owner-menu";
 import { StarButton } from "./star-button";
-import { VerifiedBadge } from "./verified-badge";
-import { VerifyControls } from "./verify-controls";
 
 /**
  * A short name for where the source lives: "owner/repo" on GitHub, and the
@@ -184,7 +182,6 @@ export function PluginDetailView({
           <h1 className="marketing-page-title text-foreground">
             {plugin.name}
           </h1>
-          {plugin.verified && <VerifiedBadge size="md" />}
           {plugin.marketplace_plugin_id && <OfficialBadge size="md" />}
         </div>
 
@@ -228,7 +225,6 @@ export function PluginDetailView({
             slug={plugin.slug}
             starCount={plugin.star_count}
           />
-          <VerifyControls plugin={plugin} />
           <PluginOwnerMenu plugin={plugin} />
         </div>
       </div>

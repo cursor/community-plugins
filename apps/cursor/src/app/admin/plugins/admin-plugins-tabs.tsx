@@ -6,16 +6,14 @@ import { cn } from "@/lib/utils";
 import { FlaggedReviewList } from "./flagged-review-list";
 import { PluginReviewList } from "./plugin-review-list";
 import { StuckScanList } from "./stuck-scan-list";
-import { VerificationRequestList } from "./verification-request-list";
 
-type TabKey = "flagged" | "stuck" | "pending" | "verification";
+type TabKey = "flagged" | "stuck" | "pending";
 
-// Order = urgency. The query keys are kept stable (`stuck`, `pending`,
-// `verification`) so existing bookmarks don't break — only the labels change.
+// Order = urgency. The query keys are kept stable (`stuck`, `pending`) so
+// existing bookmarks don't break — only the labels change.
 const TABS: ReadonlyArray<{ key: TabKey; label: string }> = [
   { key: "flagged", label: "Flagged" },
   { key: "stuck", label: "Scan issues" },
-  { key: "verification", label: "Verification requests" },
   { key: "pending", label: "Hidden" },
 ];
 
@@ -23,12 +21,10 @@ export function AdminPluginsTabs({
   flagged,
   stuck,
   pending,
-  verification,
 }: {
   flagged: PluginRow[];
   stuck: PluginRow[];
   pending: PluginRow[];
-  verification: PluginRow[];
 }) {
   const [tab, setTab] = useQueryState("tab", { defaultValue: "flagged" });
   const active = (TABS.some((t) => t.key === tab) ? tab : "flagged") as TabKey;
@@ -37,7 +33,6 @@ export function AdminPluginsTabs({
     flagged: flagged.length,
     stuck: stuck.length,
     pending: pending.length,
-    verification: verification.length,
   };
 
   return (
@@ -73,9 +68,6 @@ export function AdminPluginsTabs({
       {active === "flagged" && <FlaggedReviewList plugins={flagged} />}
       {active === "stuck" && <StuckScanList plugins={stuck} />}
       {active === "pending" && <PluginReviewList plugins={pending} />}
-      {active === "verification" && (
-        <VerificationRequestList plugins={verification} />
-      )}
     </div>
   );
 }

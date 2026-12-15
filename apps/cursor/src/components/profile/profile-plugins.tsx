@@ -25,7 +25,6 @@ function toPluginCard(plugin: PluginRow): PluginCardData {
     mcpCount: components.filter((c) => c.type === "mcp_server").length,
     keywords: plugin.keywords,
     installCount: plugin.install_count,
-    verified: plugin.verified,
     unpublished: !plugin.active,
     href: `/plugins/${plugin.slug}`,
   };

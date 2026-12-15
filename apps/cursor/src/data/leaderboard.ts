@@ -68,7 +68,6 @@ export async function getLeaderboardSnapshot(): Promise<LeaderboardSnapshot> {
     if (logo) item.logo = logo;
     const author = plugin.author_name?.trim();
     if (author) item.author = author;
-    if (plugin.verified) item.verified = true;
     if (plugin.marketplace_plugin_id) item.official = true;
     const installs30d = velocity?.get(plugin.id) ?? 0;
     if (installs30d > 0) item.installs30d = installs30d;

@@ -153,7 +153,7 @@ export const updatePluginAction = authActionClient
       }
 
       // Source URL is pinned to the parsed GitHub repo so an owner can't keep
-      // the verified-looking badge while swapping the install payload.
+      // an established listing while swapping the install payload.
       const repositoryLocked = existing.github_repo_id != null;
       const effectiveRepository = repositoryLocked
         ? (existing.repository ?? null)

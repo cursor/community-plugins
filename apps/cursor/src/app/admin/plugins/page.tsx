@@ -4,7 +4,6 @@ import { Suspense } from "react";
 import {
   getFlaggedPlugins,
   getPendingPlugins,
-  getPendingVerificationRequests,
   getStuckScans,
 } from "@/data/queries";
 import { isAdmin } from "@/utils/admin";
@@ -27,24 +26,18 @@ async function AdminPluginsContent() {
     redirect("/");
   }
 
-  const [
-    { data: flagged },
-    { data: stuck },
-    { data: pending },
-    { data: verification },
-  ] = await Promise.all([
-    getFlaggedPlugins(),
-    getStuckScans(),
-    getPendingPlugins(),
-    getPendingVerificationRequests(),
-  ]);
+  const [{ data: flagged }, { data: stuck }, { data: pending }] =
+    await Promise.all([
+      getFlaggedPlugins(),
+      getStuckScans(),
+      getPendingPlugins(),
+    ]);
 
   return (
     <AdminPluginsTabs
       flagged={flagged ?? []}
       stuck={stuck ?? []}
       pending={pending ?? []}
-      verification={verification ?? []}
     />
   );
 }
@@ -57,8 +50,8 @@ export default function AdminPluginsPage() {
           <h1 className="marketing-page-title mb-3">Review Plugins</h1>
           <p className="marketing-copy text-muted-foreground">
             Plugin moderation queue. Review submissions the security scanner
-            flagged, fix scans that didn&apos;t complete, approve verification
-            requests, and browse hidden plugins.
+            flagged, fix scans that didn&apos;t complete, and browse hidden
+            plugins.
           </p>
         </div>
 

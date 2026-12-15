@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { OfficialBadge } from "@/components/plugins/official-badge";
 import { PluginIconFallback } from "@/components/plugins/plugin-icon";
-import { VerifiedBadge } from "@/components/plugins/verified-badge";
 import type { RelatedPlugin } from "@/data/related";
 import { formatCount } from "@/lib/utils";
 
@@ -32,7 +31,6 @@ function RelatedRow({ item }: { item: RelatedPlugin }) {
           <span className="truncate text-sm font-medium text-foreground">
             {item.name}
           </span>
-          {item.verified ? <VerifiedBadge size="sm" /> : null}
           {item.official ? <OfficialBadge size="sm" /> : null}
         </div>
         {item.description ? (

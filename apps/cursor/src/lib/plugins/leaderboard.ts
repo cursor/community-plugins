@@ -11,7 +11,6 @@ export type LeaderboardItem = {
   description?: string;
   logo?: string;
   author?: string;
-  verified?: true;
   official?: true;
   installCount: number;
   /** Installs in the last 30 days, when the snapshots have recorded any. */
