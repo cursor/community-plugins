@@ -9,7 +9,7 @@ const nextConfig = {
     root: resolve(__dirname, "../.."),
   },
   transpilePackages: ["@directories/plugins"],
-  serverExternalPackages: ["@xai-official/sdk"],
+  serverExternalPackages: ["@grok/sdk"],
   // The Open Graph image routes read brand art from public/ with fs, which
   // isn't bundled into functions by default.
   outputFileTracingIncludes: {

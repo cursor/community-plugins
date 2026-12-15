@@ -41,7 +41,7 @@
     "@supabase/supabase-js": "^2.105.3",
     "@vercel/analytics": "^1.5.0",
     "@vercel/firewall": "^1.2.0",
-    "@xai-official/sdk": "0.2.7",
+    "@grok/sdk": "0.2.15",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
