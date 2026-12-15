@@ -13,7 +13,6 @@ import { z } from "zod";
 import {
   getFlaggedPlugins,
   getPendingPlugins,
-  getPendingVerificationRequests,
   getStuckScans,
 } from "@/data/queries";
 import type { McpAuthExtra } from "@/lib/mcp/auth";
@@ -21,14 +20,12 @@ import {
   approveFlaggedPlugin,
   approvePlugin,
   blockPlugin,
-  dismissVerificationRequest,
   getPluginModerationState,
   ModerationError,
   type ModerationResult,
   mcpModerationContext,
   type PluginModerationState,
   rescanPlugin,
-  setPluginVerified,
   unpublishPlugin,
 } from "@/lib/plugins/moderation";
 import { mcpModerationLimit } from "@/lib/rate-limit";
@@ -207,8 +204,6 @@ function summarize(plugin: PluginRow, origin: string) {
     flag_severity: plugin.flag_severity,
     flag_summary: truncate(plugin.flag_summary, MAX_SUMMARY_CHARS),
     permanently_blocked: plugin.permanently_blocked,
-    verified: plugin.verified,
-    verification_requested_at: plugin.verification_requested_at,
     repository: plugin.repository,
     component_types: [
       ...new Set((plugin.plugin_components ?? []).map((c) => c.type)),
@@ -222,8 +217,6 @@ const STATE_FIELDS = [
   "active",
   "scan_status",
   "permanently_blocked",
-  "verified",
-  "verification_requested_at",
   "flag_severity",
 ] as const;
 
@@ -250,7 +243,6 @@ function changed(action: string, { before, after }: ModerationResult) {
 const QUEUES = {
   flagged: getFlaggedPlugins,
   scan_issues: getStuckScans,
-  verification_requests: getPendingVerificationRequests,
   hidden: getPendingPlugins,
 } as const;
 
@@ -274,14 +266,9 @@ export function registerModerationTools(server: McpServer) {
     {
       title: "List moderation queue",
       description:
-        "List plugins in one of the admin moderation queues: flagged (security scan flagged it), scan_issues (scan errored or is stuck), verification_requests (owner asked for the verified badge), or hidden (every unpublished plugin).",
+        "List plugins in one of the admin moderation queues: flagged (security scan flagged it), scan_issues (scan errored or is stuck), or hidden (every unpublished plugin).",
       inputSchema: z.object({
-        queue: z.enum([
-          "flagged",
-          "scan_issues",
-          "verification_requests",
-          "hidden",
-        ]),
+        queue: z.enum(["flagged", "scan_issues", "hidden"]),
         limit: z.number().int().min(1).max(100).default(25),
       }),
       annotations: readOnly,
@@ -324,7 +311,7 @@ export function registerModerationTools(server: McpServer) {
       let request = supabase
         .from("plugins")
         .select(
-          "id, slug, name, active, scan_status, flag_severity, flag_summary, permanently_blocked, verified, verification_requested_at, repository, created_at, updated_at, plugin_components(type)",
+          "id, slug, name, active, scan_status, flag_severity, flag_summary, permanently_blocked, repository, created_at, updated_at, plugin_components(type)",
         )
         .or(`name.ilike."${pattern}",slug.ilike."${pattern}"`)
         .order("created_at", { ascending: false })
@@ -347,7 +334,7 @@ export function registerModerationTools(server: McpServer) {
     {
       title: "Get plugin",
       description:
-        "Full moderation view of one plugin: status, security scan verdict and flags, verification, owner, and its components. Component content (rule/skill/agent text) is omitted unless include_content is true.",
+        "Full moderation view of one plugin: status, security scan verdict and flags, owner, and its components. Component content (rule/skill/agent text) is omitted unless include_content is true.",
       inputSchema: z.object({
         plugin: pluginRef,
         include_content: z
@@ -404,9 +391,6 @@ export function registerModerationTools(server: McpServer) {
           live: row.active,
           scan_status: row.scan_status,
           permanently_blocked: row.permanently_blocked,
-          verified: row.verified,
-          verified_at: row.verified_at,
-          verification_requested_at: row.verification_requested_at,
         },
         scan: {
           verdict: row.scan_verdict,
@@ -604,65 +588,6 @@ export function registerModerationTools(server: McpServer) {
           await beginWrite(admin),
           await resolvePluginId(plugin),
         ),
-      );
-    }),
-  );
-
-  server.registerTool(
-    "set_plugin_verified",
-    {
-      title: "Set plugin verified",
-      description:
-        "Grant (verified: true) or remove (verified: false) the verified badge. Clears any open verification request. Flagged or blocked plugins cannot be verified.",
-      inputSchema: z.object({ plugin: pluginRef, verified: z.boolean() }),
-      annotations: write,
-    },
-    adminTool(async ({ plugin, verified }, admin) => {
-      const state = await getPluginModerationState(
-        await resolvePluginId(plugin),
-      );
-      if (
-        verified &&
-        (state.scan_status === "flagged" || state.permanently_blocked)
-      ) {
-        throw new ToolError(
-          `"${state.slug}" is flagged or blocked and cannot be verified.`,
-        );
-      }
-      if (state.verified === verified && !state.verification_requested_at) {
-        return noChange(
-          state,
-          verified
-            ? "the plugin is already verified."
-            : "the plugin is not verified.",
-        );
-      }
-      return changed(
-        verified ? "Verified" : "Removed verification",
-        await setPluginVerified(await beginWrite(admin), state.id, verified),
-      );
-    }),
-  );
-
-  server.registerTool(
-    "dismiss_verification_request",
-    {
-      title: "Dismiss verification request",
-      description:
-        "Deny a plugin owner's request for the verified badge without changing the plugin.",
-      inputSchema: z.object({ plugin: pluginRef }),
-      annotations: write,
-    },
-    adminTool(async ({ plugin }, admin) => {
-      const state = await getPluginModerationState(
-        await resolvePluginId(plugin),
-      );
-      if (!state.verification_requested_at) {
-        return noChange(state, "there is no open verification request.");
-      }
-      return changed(
-        "Dismissed verification request",
-        await dismissVerificationRequest(await beginWrite(admin), state.id),
       );
     }),
   );

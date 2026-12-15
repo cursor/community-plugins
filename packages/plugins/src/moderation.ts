@@ -18,9 +18,6 @@ export type ModerationAction =
   | "approve_flagged"
   | "block"
   | "rescan"
-  | "verify"
-  | "unverify"
-  | "dismiss_verification_request"
   | "delete";
 
 export type ModerationContext = {
@@ -43,8 +40,6 @@ export type PluginModerationState = {
   active: boolean;
   scan_status: ScanStatus;
   permanently_blocked: boolean;
-  verified: boolean;
-  verification_requested_at: string | null;
   flag_severity: FlagSeverity | null;
   updated_at: string;
 };
@@ -55,7 +50,7 @@ export type ModerationResult = {
 };
 
 const STATE_COLUMNS =
-  "id, slug, name, active, scan_status, permanently_blocked, verified, verification_requested_at, flag_severity, updated_at";
+  "id, slug, name, active, scan_status, permanently_blocked, flag_severity, updated_at";
 
 export async function getPluginModerationState(
   ctx: Pick<ModerationContext, "db">,
@@ -227,29 +222,6 @@ export async function rescanPlugin(ctx: ModerationContext, pluginId: string) {
   }
 
   return result;
-}
-
-export function setPluginVerified(
-  ctx: ModerationContext,
-  pluginId: string,
-  verified: boolean,
-) {
-  return updatePlugin(ctx, verified ? "verify" : "unverify", pluginId, {
-    verified,
-    verified_at: verified ? new Date().toISOString() : null,
-    verified_by: verified ? ctx.actorId : null,
-    // Approving or unverifying always clears any open request.
-    verification_requested_at: null,
-  });
-}
-
-export function dismissVerificationRequest(
-  ctx: ModerationContext,
-  pluginId: string,
-) {
-  return updatePlugin(ctx, "dismiss_verification_request", pluginId, {
-    verification_requested_at: null,
-  });
 }
 
 export async function deletePlugin(

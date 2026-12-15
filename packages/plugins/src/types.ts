@@ -150,10 +150,6 @@ export type PluginRow = {
   permanently_blocked: boolean;
   discovery_source: string | null;
   github_repo_id: number | null;
-  verified: boolean;
-  verified_at: string | null;
-  verified_by: string | null;
-  verification_requested_at: string | null;
   /** Set for plugins from the Cursor Marketplace (imported or linked). */
   marketplace_plugin_id: string | null;
   marketplace_updated_at: string | null;

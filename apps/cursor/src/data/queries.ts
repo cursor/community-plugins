@@ -342,7 +342,6 @@ type PluginListing = Pick<
   | "logo"
   | "author_name"
   | "author_url"
-  | "verified"
   | "install_count"
   | "star_count"
   | "created_at"
@@ -381,7 +380,7 @@ export async function getPluginListing(): Promise<{
       const { data, error } = await supabase
         .from("plugins")
         .select(
-          "id, name, slug, description, logo, author_name, author_url, verified, install_count, star_count, created_at, updated_at, permanently_blocked, flag_severity, scan_status, marketplace_plugin_id",
+          "id, name, slug, description, logo, author_name, author_url, install_count, star_count, created_at, updated_at, permanently_blocked, flag_severity, scan_status, marketplace_plugin_id",
         )
         .eq("active", true)
         .not("unavailable_in", "cs", "{cursor}")
@@ -551,19 +550,6 @@ export async function getFlaggedPlugins() {
   });
 
   return { data: sorted ?? null, error: null };
-}
-
-export async function getPendingVerificationRequests() {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("plugins")
-    .select("*, plugin_components(*)")
-    .not("verification_requested_at", "is", null)
-    .eq("verified", false)
-    .order("verification_requested_at", { ascending: false, nullsFirst: false })
-    .limit(500);
-
-  return { data: data as PluginRow[] | null, error };
 }
 
 export async function getStuckScans() {

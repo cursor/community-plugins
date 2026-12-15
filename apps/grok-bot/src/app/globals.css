@@ -849,11 +849,6 @@ img {
     height: 36px;
   }
 }
-.verified {
-  display: inline-block;
-  vertical-align: -2px;
-  margin-left: 4px;
-}
 .empty {
   margin: 72px auto 0;
   display: flex;

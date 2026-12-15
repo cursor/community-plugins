@@ -5,14 +5,13 @@ import type { RelatedPlugin } from "@/data/related";
 import { createClient } from "@/utils/supabase/admin-client";
 
 const BROWSE_COLUMNS =
-  "name, slug, description, logo, verified, marketplace_plugin_id, install_count, flag_severity";
+  "name, slug, description, logo, marketplace_plugin_id, install_count, flag_severity";
 
 type RawRow = {
   name: string;
   slug: string;
   description: string | null;
   logo: string | null;
-  verified: boolean;
   marketplace_plugin_id: string | null;
   install_count: number;
   flag_severity: string | null;
@@ -39,7 +38,6 @@ function normalizeRows(rows: RawRow[] | null): RelatedPlugin[] {
       slug: row.slug,
       description: row.description,
       logo: httpUrl(row.logo),
-      verified: row.verified,
       official: Boolean(row.marketplace_plugin_id),
       installCount: row.install_count,
     });

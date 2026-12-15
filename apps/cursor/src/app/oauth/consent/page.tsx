@@ -19,7 +19,6 @@ type SearchParams = Promise<{ authorization_id?: string | string[] }>;
 const MCP_CAPABILITIES = [
   "View the moderation queues, plugin details, scan verdicts, and the moderation log",
   "Approve, unpublish, block, and re-scan plugins",
-  "Grant or remove the verified badge and handle verification requests",
 ];
 
 function Card({ title, children }: { title: string; children: ReactNode }) {

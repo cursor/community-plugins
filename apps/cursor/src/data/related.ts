@@ -16,7 +16,6 @@ export type RelatedPlugin = {
   slug: string;
   description: string | null;
   logo: string | null;
-  verified: boolean;
   official: boolean;
   installCount: number;
 };
@@ -26,14 +25,13 @@ type RawRelated = {
   slug: string;
   description: string | null;
   logo: string | null;
-  verified: boolean;
   marketplace_plugin_id: string | null;
   install_count: number;
   flag_severity: string | null;
 };
 
 const RELATED_COLUMNS =
-  "name, slug, description, logo, verified, marketplace_plugin_id, install_count, flag_severity";
+  "name, slug, description, logo, marketplace_plugin_id, install_count, flag_severity";
 
 const CATEGORY_LABELS = new Map<string, string>(
   APP_CATEGORIES.map((c) => [c.id, c.label]),
@@ -68,7 +66,6 @@ function toRelated(rows: RawRelated[] | null): RelatedPlugin[] {
       slug: row.slug,
       description: row.description,
       logo: httpUrl(row.logo),
-      verified: row.verified,
       official: Boolean(row.marketplace_plugin_id),
       installCount: row.install_count,
     });

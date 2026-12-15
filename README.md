@@ -142,13 +142,12 @@ Admins can moderate Community Plugins from Cursor through the MCP server at
 
 | Tool | Effect |
 |------|--------|
-| `list_moderation_queue` | Flagged, scan issues, verification requests, or hidden plugins |
+| `list_moderation_queue` | Flagged, scan issues, or hidden plugins |
 | `search_plugins`, `get_plugin` | Find a plugin and see its status, scan verdict, owner, and components |
 | `list_moderation_events` | Moderation audit log (web and MCP) |
 | `approve_plugin`, `approve_flagged_plugin` | Publish a hidden plugin; flagged/blocked plugins need the explicit `approve_flagged_plugin` |
 | `unpublish_plugin`, `block_plugin` | Hide a plugin, or hide and permanently block it (with a reason) |
 | `rescan_plugin` | Queue a new security scan (refused while one is in progress) |
-| `set_plugin_verified`, `dismiss_verification_request` | Manage the verified badge |
 | `sync_marketplace_plugins` | Refresh official plugins from the Grok Build Marketplace (all or one plugin) |
 
 Deleting plugins stays in the web admin. Write tools are rate-limited per admin

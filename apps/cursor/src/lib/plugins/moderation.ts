@@ -20,14 +20,12 @@ export {
   approvePlugin,
   blockPlugin,
   deletePlugin,
-  dismissVerificationRequest,
   type ModerationAction,
   type ModerationContext,
   ModerationError,
   type ModerationResult,
   type PluginModerationState,
   rescanPlugin,
-  setPluginVerified,
   unpublishPlugin,
 } from "@directories/plugins/moderation";
 
