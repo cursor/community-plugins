@@ -1,6 +1,6 @@
 import "server-only";
 
-import { SpaceXSI } from "@xai-official/sdk";
+import { SpaceXSI } from "@grok/sdk";
 
 // Official SpaceXSI TypeScript SDK (github.com/xai-org/xai-sdk-ts). Reads
 // XAI_API_KEY; requests are sent with store: false by default.

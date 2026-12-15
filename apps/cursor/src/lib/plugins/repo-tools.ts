@@ -2,7 +2,7 @@ import "server-only";
 
 import { lstat, open, readdir, realpath } from "node:fs/promises";
 import path from "node:path";
-import type { FunctionToolCall, InputItem, Tool } from "@xai-official/sdk";
+import type { FunctionToolCall, InputItem, Tool } from "@grok/sdk";
 
 /**
  * Read-only tools the security scan gives Grok for the plugin's downloaded

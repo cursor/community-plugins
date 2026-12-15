@@ -13,6 +13,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@directories/plugins": "workspace:*",
+        "@grok/sdk": "0.2.15",
         "@hookform/resolvers": "^5.2.2",
         "@modelcontextprotocol/server": "^2.3.1",
         "@radix-ui/react-alert-dialog": "1.1.15",
@@ -32,7 +33,6 @@
         "@supabase/supabase-js": "^2.105.3",
         "@vercel/analytics": "^1.5.0",
         "@vercel/firewall": "^1.2.0",
-        "@xai-official/sdk": "0.2.7",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
         "cmdk": "^1.1.1",
@@ -73,11 +73,11 @@
       "version": "0.1.0",
       "dependencies": {
         "@directories/plugins": "workspace:*",
+        "@grok/sdk": "0.2.15",
         "@supabase/ssr": "^0.10.3",
         "@supabase/supabase-js": "^2.105.3",
         "@vercel/analytics": "^1.5.0",
         "@vercel/firewall": "^1.2.0",
-        "@xai-official/sdk": "0.2.7",
         "fuse.js": "^7.3.0",
         "next": "16.4.6",
         "react": "^19.2.6",
@@ -147,6 +147,8 @@
     "@floating-ui/react-dom": ["@floating-ui/react-dom@2.1.8", "", { "dependencies": { "@floating-ui/dom": "^1.7.6" }, "peerDependencies": { "react": ">=16.8.0", "react-dom": ">=16.8.0" } }, "sha512-cC52bHwM/n/CxS87FH0yWdngEZrjdtLW/qVruo68qg+prK7ZQ4YGdut2GyDVpoGeAYe/h899rVeOVm6Oi40k2A=="],
 
     "@floating-ui/utils": ["@floating-ui/utils@0.2.11", "", {}, "sha512-RiB/yIh78pcIxl6lLMG0CgBXAZ2Y0eVHqMPYugu+9U0AeT6YBeiJpf7lbdJNIugFP5SIjwNRgo4DhR1Qxi26Gg=="],
+
+    "@grok/sdk": ["@grok/sdk@0.2.15", "", {}, "sha512-EQgEY8S93jKYkvoBrIKWtcLRZ1cjLY7nDTAXeDqeLjd1jpg+M15zoutlj1SAdFnA7SK6opw/ETVLwY/rJD/sFg=="],
 
     "@hookform/resolvers": ["@hookform/resolvers@5.2.2", "", { "dependencies": { "@standard-schema/utils": "^0.3.0" }, "peerDependencies": { "react-hook-form": "^7.55.0" } }, "sha512-A/IxlMLShx3KjV/HeTcTfaMxdwy690+L/ZADoeaTltLx+CVuzkeVIPuybK3jrRfw7YZnmdKsVVHAlEPIAEUNlA=="],
 
@@ -383,8 +385,6 @@
     "@vercel/analytics": ["@vercel/analytics@1.6.1", "", { "peerDependencies": { "@remix-run/react": "^2", "@sveltejs/kit": "^1 || ^2", "next": ">= 13", "react": "^18 || ^19 || ^19.0.0-rc", "svelte": ">= 4", "vue": "^3", "vue-router": "^4" }, "optionalPeers": ["@remix-run/react", "@sveltejs/kit", "next", "react", "svelte", "vue", "vue-router"] }, "sha512-oH9He/bEM+6oKlv3chWuOOcp8Y6fo6/PSro8hEkgCW3pu9/OiCXiUpRUogDh3Fs3LH2sosDrx8CxeOLBEE+afg=="],
 
     "@vercel/firewall": ["@vercel/firewall@1.2.1", "", {}, "sha512-WlxjEPpf+GWYMontNNZqZjvLL40ziGwy9swwI9da/L1fB/syAO1S2fMtlBXkp4EGVF6nlXSKmwvkUd6YPWJbbg=="],
-
-    "@xai-official/sdk": ["@xai-official/sdk@0.2.7", "", {}, "sha512-ob4iOrH+JxvqO62Njlt6ZIHEYn6/SFtX0PJCv+UlDviCbUh7S9A+bQMEYzl+hDRHoQfQ6gULfwr2HwjmlixltA=="],
 
     "aria-hidden": ["aria-hidden@1.2.6", "", { "dependencies": { "tslib": "^2.0.0" } }, "sha512-ik3ZgC9dY/lYVVM++OISsaYDeg1tb0VtP5uL3ouh1koGOaUMDPpbFIei4JkFimWUFPn90sbMNMXQAIVOlnYKJA=="],
 

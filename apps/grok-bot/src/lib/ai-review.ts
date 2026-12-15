@@ -1,6 +1,6 @@
 import "server-only";
 
-import { APIError } from "@xai-official/sdk";
+import { APIError } from "@grok/sdk";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { CATEGORIES, CATEGORY_IDS } from "@/lib/categories";

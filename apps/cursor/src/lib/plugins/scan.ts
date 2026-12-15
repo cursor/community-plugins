@@ -44,7 +44,7 @@ import {
   type InputItem,
   isFunctionCall,
   type ModelResponse,
-} from "@xai-official/sdk";
+} from "@grok/sdk";
 import { x as extractTar } from "tar";
 import { z } from "zod";
 import { SPACEXSI_MODEL, spacexsi, spacexsiConfigured } from "@/lib/spacexsi";

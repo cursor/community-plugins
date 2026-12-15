@@ -11,7 +11,7 @@ const nextConfig = {
     root: resolve(__dirname, "../.."),
   },
   transpilePackages: ["@directories/plugins"],
-  serverExternalPackages: ["@xai-official/sdk"],
+  serverExternalPackages: ["@grok/sdk"],
   headers: async () => {
     return [
       {
