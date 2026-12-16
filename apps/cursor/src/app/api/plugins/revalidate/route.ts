@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "node:crypto";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
@@ -22,7 +23,11 @@ export async function POST(request: NextRequest) {
       { status: 500 },
     );
   }
-  if (request.headers.get("authorization") !== `Bearer ${secret}`) {
+  const received = Buffer.from(request.headers.get("authorization") ?? "");
+  const expected = Buffer.from(`Bearer ${secret}`);
+  const authorized =
+    received.length === expected.length && timingSafeEqual(received, expected);
+  if (!authorized) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
