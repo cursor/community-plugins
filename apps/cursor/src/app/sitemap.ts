@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { cacheLife, cacheTag } from "next/cache";
+import { connection } from "next/server";
 import { getCompanies, getPluginListing } from "@/data/queries";
 import {
   CATEGORY_BROWSE_PAGES,
@@ -8,10 +8,16 @@ import {
 
 const BASE_URL = "https://grok-build.directory";
 
+// Rendered per request, not cached as a whole: in production a prerendered
+// copy outlived the `plugins` tag expiry that moderation and scans send, and
+// kept listing unpublished (noindex) plugins. The reads below carry the tags.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  "use cache";
-  cacheLife("hours");
-  cacheTag("plugins", "companies");
+  await connection();
+
+  const [{ data: plugins }, { data: companyData }] = await Promise.all([
+    getPluginListing(),
+    getCompanies(),
+  ]);
 
   const routes: MetadataRoute.Sitemap = [
     {
@@ -52,7 +58,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
   ];
 
-  const { data: plugins } = await getPluginListing();
   if (plugins) {
     for (const plugin of plugins) {
       routes.push({
@@ -64,7 +69,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
-  const { data: companyData } = await getCompanies();
   if (companyData) {
     for (const company of companyData) {
       routes.push({
